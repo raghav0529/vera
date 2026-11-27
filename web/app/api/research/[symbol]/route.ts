@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import type { ResearchEvent, ResearchReport } from "@/lib/types";
 import { readCachedReport, runResearch } from "@/lib/research/pipeline";
-import { admit, clientIp, fixedOrigin, joinRun, refreshAllowed, trackRun } from "@/lib/research/guard";
+import { admit, admitLookup, clientIp, fixedOrigin, joinRun, refreshAllowed, trackRun, type Admission } from "@/lib/research/guard";
+import { findSources, type SourceBundle } from "@/lib/research/sources";
 import { PreLlmError } from "@/lib/research/util";
 
 // NOTE: cacheComponents is on, so `runtime`/`dynamic` segment config is rejected; Node is the default runtime.
@@ -37,6 +38,9 @@ function fail(e: unknown): string {
   return (e as Error)?.message || GENERIC_FAIL;
 }
 
+const limited = (a: Extract<Admission, { ok: false }>) =>
+  Response.json({ error: a.message, rateLimited: true }, { status: 429, headers: { "Retry-After": String(a.retryAfterSec) } });
+
 export async function GET(request: NextRequest, ctx: { params: Promise<{ symbol: string }> }) {
   const { symbol: raw } = await ctx.params;
   let decoded: string;
@@ -63,24 +67,29 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ symbol:
   if (!hit) {
     shared = joinRun(symbol);
     if (!shared) {
-      const a = admit(clientIp(request));
-      if (!a.ok) {
-        return Response.json(
-          { error: a.message, rateLimited: true },
-          { status: 429, headers: { "Retry-After": String(a.retryAfterSec) } },
-        );
+      const ip = clientIp(request);
+      // Check the ticker BEFORE admitting a live run: unknown symbols / no transcripts → 404 without touching the quota.
+      const capped = admitLookup(ip);
+      if (capped && !capped.ok) return limited(capped);
+      let bundle: SourceBundle;
+      try {
+        bundle = await findSources(symbol);
+      } catch (e) {
+        if (e instanceof PreLlmError) return Response.json({ error: e.message }, { status: e.status });
+        return Response.json({ error: fail(e) }, { status: 502 });
       }
-      owner = true;
-      // nothing was spent if the run dies before the LLM stage → refund the caller's allowance
-      const run = runResearch(symbol, (e) => (sink ? sink(e) : buffered.push(e)));
-      run.catch((e) => {
-        if (e instanceof PreLlmError) a.refund();
-      });
-      shared = trackRun(
-        symbol,
-        run,
-        a.release,
-      );
+      shared = joinRun(symbol); // another request may have started this run while we looked
+      if (!shared) {
+        const a = admit(ip);
+        if (!a.ok) return limited(a);
+        owner = true;
+        // nothing was spent if the run dies before the LLM stage (e.g. PDFs unreachable) → refund the allowance
+        const run = runResearch(symbol, (e) => (sink ? sink(e) : buffered.push(e)), bundle);
+        run.catch((e) => {
+          if (e instanceof PreLlmError) a.refund();
+        });
+        shared = trackRun(symbol, run, a.release);
+      }
     }
   }
 

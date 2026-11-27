@@ -121,3 +121,38 @@ export async function fetchSources(symbol: string): Promise<SourceBundle> {
   }
   return { symbol, name, screenerUrl, transcripts, annualReport, table: parseTable($) };
 }
+
+const FOUND_TTL_MS = 10 * 60 * 1000;
+const MISSING_TTL_MS = 60 * 60 * 1000;
+const LOOKUPS_MAX = 500;
+const lookups = new Map<string, { at: number; ttl: number; p: Promise<SourceBundle> }>();
+
+/**
+ * The ticker check that runs BEFORE a live run is admitted: the company must exist on the index and have at least
+ * one published transcript, else a PreLlmError (404 unknown/nothing to analyse, 502 index unreachable).
+ * Memoised per symbol, including definite misses, so repeated bad lookups cost neither quota nor scrapes.
+ */
+export function findSources(symbol: string): Promise<SourceBundle> {
+  const now = Date.now();
+  const prev = lookups.get(symbol);
+  if (prev && now - prev.at < prev.ttl) return prev.p;
+
+  const entry = {
+    at: now,
+    ttl: FOUND_TTL_MS,
+    p: fetchSources(symbol).then((b) => {
+      if (!b.transcripts.length)
+        throw new PreLlmError(`No earnings-call transcripts found for ${symbol} (${b.name}); nothing primary to analyse.`, 404);
+      return b;
+    }),
+  };
+  entry.p.catch((e) => {
+    // remember only a definite "not there"; network/HTTP trouble may clear up on the next try
+    if (e instanceof PreLlmError && e.status === 404) entry.ttl = MISSING_TTL_MS;
+    else if (lookups.get(symbol) === entry) lookups.delete(symbol);
+  });
+  lookups.delete(symbol);
+  lookups.set(symbol, entry);
+  while (lookups.size > LOOKUPS_MAX) lookups.delete(lookups.keys().next().value as string);
+  return entry.p;
+}

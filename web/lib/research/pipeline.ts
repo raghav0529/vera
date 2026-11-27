@@ -12,7 +12,7 @@ import { extractTranscript, type Extraction } from "./extract";
 import { hasGemini, hasGroq, newUsage } from "./llm";
 import { readPdf } from "./pdf";
 import { reconcile, type Doc } from "./reconcile";
-import { fetchSources, type QuarterTable } from "./sources";
+import { findSources, type QuarterTable, type SourceBundle } from "./sources";
 import { PreLlmError, REPORT_DIR, limiter, readJson, writeJson } from "./util";
 
 export type Emit = (e: ResearchEvent) => void;
@@ -70,7 +70,8 @@ export function tableToQuarters(t: QuarterTable | null, url: string, maxQ = 8): 
   return out;
 }
 
-export async function runResearch(symbolIn: string, emit: Emit = () => {}): Promise<ResearchReport> {
+/** `prefetched`: the bundle the route already resolved via `findSources` when checking the ticker. */
+export async function runResearch(symbolIn: string, emit: Emit = () => {}, prefetched?: SourceBundle): Promise<ResearchReport> {
   const symbol = symbolIn.toUpperCase();
   const t0 = Date.now();
   if (!hasGemini() && !hasGroq()) throw new Error("Research needs GEMINI_API_KEY — see .env.example");
@@ -79,9 +80,7 @@ export async function runResearch(symbolIn: string, emit: Emit = () => {}): Prom
     emit({ type: "stage", stage: s, message, progress });
 
   stage("sources", `Finding ${symbol}'s earnings-call transcripts…`, 0.03);
-  const bundle = await fetchSources(symbol);
-  if (!bundle.transcripts.length)
-    throw new PreLlmError(`No earnings-call transcripts found for ${symbol} (${bundle.name}); nothing primary to analyse.`, 404);
+  const bundle = prefetched ?? (await findSources(symbol));
   const resultsSrc: SourceDoc = {
     id: "R",
     kind: "results",

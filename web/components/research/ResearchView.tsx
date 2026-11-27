@@ -7,7 +7,7 @@ import { Check, RotateCw } from "lucide-react";
 import { startRun, useResearchRun, type RunState, type StageName } from "@/lib/research-client";
 import { useHydrated } from "@/lib/local-store";
 import { normaliseSymbol } from "@/lib/format";
-import { Monogram, PageHeader, rise } from "../ui";
+import { LoadingBlock, Monogram, PageHeader, rise } from "../ui";
 import { Orb, WordFade } from "../motion";
 import { Report } from "./Report";
 import { ResearchHome } from "./ResearchHome";
@@ -54,8 +54,8 @@ export function ResearchView({ symbol: raw }: { symbol: string }) {
 function ResearchRun({ symbol }: { symbol: string }) {
   const hydrated = useHydrated();
   const mock = useMockFlag();
-  // Only start (or attach to) a run once we know on the client whether this is a mock run.
-  if (!hydrated) return <Shell symbol={symbol} state={{ status: "idle", log: [], progress: 0, elapsedMs: 0 }} />;
+  // Only look up (or attach to) a run once we know on the client whether this is a mock run.
+  if (!hydrated) return <LoadingBlock />;
   return <Runner symbol={symbol} mock={mock} />;
 }
 
@@ -64,7 +64,59 @@ function Runner({ symbol, mock }: { symbol: string; mock: boolean }) {
   if (state.status === "done" && state.report) {
     return <Report report={state.report} sample={!!state.sample} elapsedMs={state.elapsedMs} onRefresh={mock || process.env.NODE_ENV === "production" ? undefined : () => startRun(symbol, { refresh: true })} />;
   }
+  if (state.status === "idle" || state.status === "checking") return <LoadingBlock />;
+  if (state.status === "offer") return <Offer symbol={symbol} />;
   return <Shell symbol={symbol} state={state} mock={mock} />;
+}
+
+/** No committed report: say so, and let the user decide whether to spend a live run. */
+function Offer({ symbol }: { symbol: string }) {
+  return (
+    <>
+      <PageHeader back={{ href: "/research", label: "Research" }} title={<span className="fig">{symbol}</span>}>
+        <p className="measure mt-1.5 text-[15px] leading-snug text-ink-2">Checking what management promised against what it delivered.</p>
+      </PageHeader>
+      <div className="px-4 pt-5">
+        <div className="card rise px-5 py-5" style={rise(0)}>
+          <p className="text-[20px] font-extrabold leading-tight">No report for {symbol} yet.</p>
+          <p className="measure mt-2 text-[14.5px] leading-relaxed text-ink-2">
+            VERA can read {symbol}’s last four earnings calls now and check each promise against what happened. It takes 30 to 60 seconds, and only a few live reports can run each hour.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button onClick={() => startRun(symbol)} className="press btn btn-ink">
+              Research {symbol}
+            </button>
+            <Link href="/research/TATAPOWER?mock=1" className="press btn btn-line">
+              See a sample report
+            </Link>
+          </div>
+        </div>
+      </div>
+      <ReadyNow symbol={symbol} label="Or read one that’s ready now:" />
+    </>
+  );
+}
+
+function ReadyNow({ symbol, label }: { symbol: string; label: string }) {
+  const alternatives = useCachedSymbols()
+    .filter((s) => s !== symbol)
+    .slice(0, 4);
+  if (!alternatives.length) return null;
+  return (
+    <div className="mt-7 px-4">
+      <p className="px-1 pb-2.5 text-[13px] font-bold text-ink-2">{label}</p>
+      <ul className="flex flex-wrap gap-2">
+        {alternatives.map((s) => (
+          <li key={s}>
+            <Link href={`/research/${encodeURIComponent(s)}`} className="press fig inline-flex h-11 items-center gap-2 rounded-full bg-card pl-1.5 pr-4 text-[13.5px] font-extrabold text-ink shadow-[var(--shadow-card)]">
+              <Monogram symbol={s} size={32} />
+              {s}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 const STAGES: { key: StageName; label: string; idle: string }[] = [
@@ -81,8 +133,6 @@ function fmtElapsed(ms: number) {
 }
 
 function Shell({ symbol, state, mock }: { symbol: string; state: RunState; mock?: boolean }) {
-  const cached = useCachedSymbols();
-  const alternatives = cached.filter((s) => s !== symbol).slice(0, 4);
   const last = state.log[state.log.length - 1];
   const current = last ? ORDER[last.stage] : 0;
   const pct = Math.round(Math.max(0.03, state.progress) * 100);
@@ -93,38 +143,34 @@ function Shell({ symbol, state, mock }: { symbol: string; state: RunState; mock?
         <PageHeader back={{ href: "/research", label: "Research" }} title={<span className="fig">{symbol}</span>} />
         <div className="px-4 pt-5">
           <div className="card rise px-5 py-5" style={rise(0)}>
-            <p className="text-[20px] font-extrabold leading-tight">{state.rateLimited ? "Live research is taking a breather." : "Couldn’t build this report."}</p>
+            <p className="text-[20px] font-extrabold leading-tight">
+              {state.rateLimited ? "Live research is taking a breather." : state.notFound ? `Couldn’t find ${symbol}.` : "Couldn’t build this report."}
+            </p>
             <p className="measure mt-2 text-[14.5px] leading-relaxed text-ink-2">{state.error}</p>
-            {!state.rateLimited && (
+            {state.notFound ? (
+              <p className="measure mt-2 text-[13px] text-ink-2">Check the ticker: VERA needs an NSE symbol, like TATAPOWER or M&amp;M, for a company that publishes its earnings-call transcripts.</p>
+            ) : !state.rateLimited && (
               <p className="measure mt-2 text-[13px] text-ink-2">
                 This usually means the company’s transcripts aren’t published where VERA looks, or the symbol isn’t an NSE ticker.
               </p>
             )}
             <div className="mt-5 flex flex-wrap gap-2">
-              <button onClick={() => startRun(symbol, { mock })} className="press btn btn-ink">
-                <RotateCw size={15} aria-hidden /> Try again
-              </button>
+              {state.notFound ? (
+                <Link href="/research" className="press btn btn-ink">
+                  Search another ticker
+                </Link>
+              ) : (
+                <button onClick={() => startRun(symbol, { mock })} className="press btn btn-ink">
+                  <RotateCw size={15} aria-hidden /> Try again
+                </button>
+              )}
               <Link href="/research/TATAPOWER?mock=1" className="press btn btn-line">
                 See a sample report
               </Link>
             </div>
           </div>
         </div>
-        {alternatives.length > 0 && (
-          <div className="mt-7 px-4">
-            <p className="px-1 pb-2.5 text-[13px] font-bold text-ink-2">{state.rateLimited ? "These are ready to read right now:" : "Or read one that’s ready now:"}</p>
-            <ul className="flex flex-wrap gap-2">
-              {alternatives.map((s) => (
-                <li key={s}>
-                  <Link href={`/research/${encodeURIComponent(s)}`} className="press fig inline-flex h-11 items-center gap-2 rounded-full bg-card pl-1.5 pr-4 text-[13.5px] font-extrabold text-ink shadow-[var(--shadow-card)]">
-                    <Monogram symbol={s} size={32} />
-                    {s}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ReadyNow symbol={symbol} label={state.rateLimited ? "These are ready to read right now:" : "Or read one that’s ready now:"} />
       </>
     );
   }

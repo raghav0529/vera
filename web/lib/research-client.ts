@@ -13,7 +13,8 @@ export interface StageLog {
 }
 
 export interface RunState {
-  status: "idle" | "running" | "done" | "error";
+  /** checking: looking for a committed report · offer: none exists, a live run waits for the user to ask for it */
+  status: "idle" | "checking" | "offer" | "running" | "done" | "error";
   log: StageLog[];
   progress: number;
   elapsedMs: number;
@@ -22,6 +23,8 @@ export interface RunState {
   error?: string;
   /** HTTP 429 from the guard: a normal "come back later" state, not a failure. */
   rateLimited?: boolean;
+  /** HTTP 404: the ticker is unknown or has nothing primary to analyse. */
+  notFound?: boolean;
 }
 
 const IDLE: RunState = { status: "idle", log: [], progress: 0, elapsedMs: 0 };
@@ -83,6 +86,7 @@ async function runLive(key: string, symbol: string, refresh: boolean) {
 
   let failure = "The research service didn't respond.";
   let rateLimited = false;
+  let notFound = false;
   try {
     const res = await fetch(`/api/research/${encodeURIComponent(symbol)}?stream=1${refresh ? "&refresh=1" : ""}`, {
       headers: { Accept: "text/event-stream" },
@@ -90,6 +94,7 @@ async function runLive(key: string, symbol: string, refresh: boolean) {
     });
     if (!res.ok || !res.body) {
       rateLimited = res.status === 429;
+      notFound = res.status === 404;
       try {
         const j = (await res.json()) as { error?: string };
         if (j?.error) failure = j.error;
@@ -133,7 +138,18 @@ async function runLive(key: string, symbol: string, refresh: boolean) {
   // Last resort: a pre-built report shipped with the app for demo tickers.
   const fallback = await fetchStatic(symbol);
   if (fallback) return finish({ ...fallback, cost: { ...fallback.cost, cached: true } });
-  patch(key, { status: "error", error: failure, rateLimited, elapsedMs: Date.now() - t0 });
+  patch(key, { status: "error", error: failure, rateLimited, notFound, elapsedMs: Date.now() - t0 });
+}
+
+/** Opening a report never starts a live run by itself: show the committed report, else offer a run. */
+async function openReport(key: string, symbol: string) {
+  emit(key, { ...IDLE, status: "checking" });
+  const report = await fetchStatic(symbol);
+  if (runs.get(key)?.status !== "checking") return; // the user started a run meanwhile
+  if (report) {
+    emit(key, { ...IDLE, status: "done", report: { ...report, cost: { ...report.cost, cached: true } }, progress: 1 });
+    remember(symbol);
+  } else emit(key, { ...IDLE, status: "offer" });
 }
 
 async function runMock(key: string, symbol: string) {
@@ -178,7 +194,10 @@ export function useResearchRun(symbol: string, mock: boolean): RunState {
       let set = listeners.get(key);
       if (!set) listeners.set(key, (set = new Set()));
       set.add(cb);
-      if (!runs.has(key)) startRun(symbol, { mock });
+      if (!runs.has(key)) {
+        if (mock) startRun(symbol, { mock });
+        else void openReport(key, symbol);
+      }
       return () => set!.delete(cb);
     },
     () => runs.get(key) ?? IDLE,

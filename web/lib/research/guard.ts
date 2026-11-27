@@ -101,6 +101,27 @@ export function admit(ip: string): Admission {
   };
 }
 
+const LOOKUP_MAX = 30;
+const LOOKUP_WINDOW_MS = 10 * 60 * 1000;
+const lookupHits = new Map<string, number[]>();
+
+/**
+ * Cap on ticker checks (index scrapes, no LLM) per IP. Separate from `admit` so a typo never costs live-run quota,
+ * while the scrape itself still can't be used to hammer the source site.
+ */
+export function admitLookup(ip: string): Admission | null {
+  if (!isProd()) return null;
+  const now = Date.now();
+  const recent = (lookupHits.get(ip) ?? []).filter((t) => now - t < LOOKUP_WINDOW_MS);
+  if (recent.length >= LOOKUP_MAX) {
+    const wait = Math.max(1, Math.ceil((recent[0] + LOOKUP_WINDOW_MS - now) / 1000));
+    return busy(`Too many lookups — try again in ${Math.ceil(wait / 60)} min.`, wait);
+  }
+  if (lookupHits.size > 2000) for (const [k, v] of lookupHits) if (v.every((t) => now - t >= LOOKUP_WINDOW_MS)) lookupHits.delete(k);
+  lookupHits.set(ip, [...recent, now]);
+  return null;
+}
+
 /** Existing in-flight run for this symbol, if any. */
 export const joinRun = (symbol: string) => inflight.get(symbol);
 

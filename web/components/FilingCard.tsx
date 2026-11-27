@@ -34,7 +34,7 @@ export function PersonBlock({ p }: { p: PersonEnrichment }) {
         <p className="mt-0.5 text-[13.5px] text-ink-2">No public bio found in the filing.</p>
       )}
       {p.bioSource && (
-        <ExtLink href={p.bioSource} className="mt-1 h-9 text-[13px]">
+        <ExtLink href={p.bioSource} className="mt-1 h-11 text-[13px]">
           Bio source
         </ExtLink>
       )}
