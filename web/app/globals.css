@@ -1,0 +1,716 @@
+@import "tailwindcss";
+
+/*
+ * VERA: forest ink on a mint-grey canvas. White cards float on soft green-tinted shadows; each screen has
+ * exactly one dark forest "hero" surface, the only place the lime highlight appears.
+ * Management's own words are set in a serif; everything VERA says is in Manrope. See web/DESIGN.md.
+ */
+:root {
+  --canvas: #edf2ee;
+  --card: #ffffff;
+  --card-2: #f3f7f4;
+  --line: #e0e8e2;
+  --ink: #0e2a1f;
+  --ink-2: #53635b;
+  --gain: #0f7a47;
+  --gain-soft: #e0f2e7;
+  --loss: #bd3428;
+  --loss-soft: #fbe6e2;
+  --amber: #925600;
+  --amber-soft: #f9edd6;
+  --focus: #0f7a47;
+
+  --hero: #0f2b20;
+  --hero-2: #173a2b;
+  --on-hero: #eef6f0;
+  --on-hero-2: #a8bfb1;
+  --lime: #c8f169;
+  --lime-ink: #10230f;
+  --mint: #cdebdc;
+  --mint-2: #e6f5ec;
+
+  --seg-bg: var(--card);
+  --seg-on: var(--hero);
+  --seg-on-ink: #ffffff;
+
+  --shadow-card: 0 1px 2px rgb(14 42 31 / 0.04), 0 6px 16px -6px rgb(14 42 31 / 0.08), 0 18px 36px -18px rgb(14 42 31 / 0.1);
+  --shadow-hero: 0 2px 4px rgb(14 42 31 / 0.08), 0 18px 40px -16px rgb(14 42 31 / 0.45);
+  --shadow-float: 0 2px 6px rgb(14 42 31 / 0.06), 0 16px 36px -10px rgb(14 42 31 / 0.22);
+
+  --r-hero: 28px;
+  --r-card: 22px;
+  --r-inner: 14px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #08110d;
+    --card: #111c17;
+    --card-2: #182620;
+    --line: #22332a;
+    --ink: #e8f1eb;
+    --ink-2: #9db0a5;
+    --gain: #5fd08f;
+    --gain-soft: #12301f;
+    --loss: #ff8476;
+    --loss-soft: #3a1915;
+    --amber: #eab452;
+    --amber-soft: #34270f;
+    --focus: #c8f169;
+
+    --hero: #133524;
+    --hero-2: #0d2419;
+    --mint: #17382a;
+    --mint-2: #112a20;
+
+    --seg-bg: var(--card);
+    --seg-on: var(--lime);
+    --seg-on-ink: var(--lime-ink);
+
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.035) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8);
+    --shadow-hero: 0 0 0 1px rgb(200 241 105 / 0.1) inset, 0 20px 44px -18px rgb(0 0 0 / 0.9);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.06) inset, 0 18px 40px -12px rgb(0 0 0 / 0.85);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-hero: var(--hero);
+  --color-on-hero: var(--on-hero);
+  --color-on-hero-2: var(--on-hero-2);
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-mint: var(--mint);
+  /* Names lib/format.ts toneClass() emits. */
+  --color-up: var(--gain);
+  --color-down: var(--loss);
+  --color-muted: var(--ink-2);
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-serif-accent);
+}
+
+html {
+  background: var(--canvas);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  /* Sideways swipes switch tabs (SwipeNav); stop the browser treating them as history back/forward. */
+  overscroll-behavior-x: none;
+}
+body {
+  overscroll-behavior-x: none;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
+  font-feature-settings: "cv11" 1;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* ── Type roles ─────────────────────────────────────────────────────── */
+/* Every figure is tabular so columns and counters never jitter. */
+.fig,
+table,
+time {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.fig {
+  letter-spacing: -0.01em;
+}
+/* Balance-style display figures. */
+.figure-xl {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+/* Management's own words: the serif is reserved for verbatim quotations. */
+.said {
+  font-family: var(--font-serif-accent), ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+.measure {
+  max-width: 64ch;
+}
+
+::selection {
+  background: var(--mint);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+/* Component classes sit in the components layer so Tailwind utilities can still override them. */
+@layer components {
+/* ── Surfaces ───────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.inset {
+  background: var(--card-2);
+  border-radius: var(--r-inner);
+}
+
+/* The one dark surface per screen. Redefines the ink tokens so anything inside adapts. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--r-hero);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(200 241 105 / 0.16), transparent 55%),
+    linear-gradient(160deg, var(--hero) 0%, var(--hero-2) 100%);
+  box-shadow: var(--shadow-hero);
+  color: var(--on-hero);
+  --ink: var(--on-hero);
+  --ink-2: var(--on-hero-2);
+  --card-2: rgb(255 255 255 / 0.07);
+  --line: rgb(255 255 255 / 0.1);
+  --gain: #8fe3ab;
+  --loss: #ff9c8e;
+  --amber: #f4c56a;
+  --gain-soft: rgb(143 227 171 / 0.14);
+  --loss-soft: rgb(255 156 142 / 0.14);
+  --amber-soft: rgb(244 197 106 / 0.14);
+  --focus: var(--lime);
+}
+/* A faint dotted grid behind hero content, fading out to the bottom-left. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(90% 80% at 100% 0%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Mint feature card (Research call-to-action). */
+.feature {
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(255 255 255 / 0.55), transparent 60%),
+    linear-gradient(135deg, var(--mint) 0%, var(--mint-2) 100%);
+  box-shadow: var(--shadow-card);
+}
+@media (prefers-color-scheme: dark) {
+  .feature {
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgb(200 241 105 / 0.1), transparent 60%),
+      linear-gradient(135deg, var(--mint) 0%, var(--mint-2) 100%);
+  }
+}
+
+/* ── Controls ───────────────────────────────────────────────────────── */
+.press {
+  transition:
+    transform 140ms var(--ease),
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-ink {
+  background: var(--seg-on);
+  color: var(--seg-on-ink);
+}
+.hero .btn-ink,
+.btn-lime {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.btn-soft {
+  background: var(--card-2);
+  color: var(--ink);
+}
+.btn-line {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink);
+}
+
+/* Pill chips: category, severity, verdict, citation. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--card-2);
+  color: var(--ink-2);
+}
+.chip-gain {
+  background: var(--gain-soft);
+  color: var(--gain);
+}
+.chip-loss {
+  background: var(--loss-soft);
+  color: var(--loss);
+}
+.chip-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.chip-dashed {
+  background: transparent;
+  border: 1.25px dashed currentColor;
+}
+
+/* Segmented pill with a sliding indicator (window, sort). */
+.seg {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--seg-bg);
+  box-shadow: var(--shadow-card);
+}
+.seg-ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 999px;
+  background: var(--seg-on);
+  transition: transform 340ms var(--ease);
+}
+.seg button {
+  position: relative;
+  z-index: 1;
+  height: 40px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: color 200ms ease;
+}
+.seg button[aria-checked="true"] {
+  color: var(--seg-on-ink);
+}
+
+/* Tap-to-explain jargon: dotted underline, inherits the surrounding type, with a larger invisible hit area. */
+.term {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  letter-spacing: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
+  cursor: help;
+}
+.term::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+.term:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Company monogram (instead of avatars). */
+.mono {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0e2a1f;
+}
+@media (prefers-color-scheme: dark) {
+  .mono {
+    color: #e8f1eb;
+  }
+}
+
+.tint-0 { background: #dcefe3; }
+.tint-1 { background: #e5ecd6; }
+.tint-2 { background: #efe8d8; }
+.tint-3 { background: #dbe9ee; }
+.tint-4 { background: #e6e3ef; }
+@media (prefers-color-scheme: dark) {
+  .tint-0 { background: #1b3d2b; }
+  .tint-1 { background: #2b381d; }
+  .tint-2 { background: #3b3322; }
+  .tint-3 { background: #1d343b; }
+  .tint-4 { background: #2e2c3d; }
+}
+
+/* Round quick-action buttons. */
+.qa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+}
+
+/* Smooth expansion without measuring: grid rows 0fr -> 1fr. */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms var(--ease),
+    opacity 220ms ease;
+}
+.expand[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.expand > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+}
+
+/* ── Bottom sheet (native <dialog>) ─────────────────────────────────── */
+dialog.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 460px;
+  max-height: 88dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 -12px 40px -12px rgb(0 0 0 / 0.3);
+  overflow: hidden;
+  animation: vera-sheet-in 380ms var(--ease) both;
+}
+dialog.sheet .overflow-y-auto {
+  scrollbar-width: thin;
+}
+dialog.sheet::backdrop {
+  background: rgb(8 20 14 / 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: vera-fade-in 260ms ease both;
+}
+dialog.sheet[data-closing="true"] {
+  animation: vera-sheet-out 220ms ease-in both;
+}
+dialog.sheet[data-closing="true"]::backdrop {
+  animation: vera-fade-out 220ms ease-in both;
+}
+@keyframes vera-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes vera-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes vera-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vera-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────── */
+/* Screen enter: cards rise in sequence once. Set --d (0, 1, 2…) per block. */
+@keyframes vera-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: vera-rise 340ms var(--ease) both;
+  animation-delay: calc(var(--d, 0) * 40ms);
+}
+
+/* Word-by-word answer, as an assistant would stream it. */
+@keyframes vera-word {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.word {
+  display: inline-block;
+  animation: vera-word 460ms var(--ease) both;
+  white-space: pre;
+}
+
+/* The research orb: iridescent, in the brand greens. Spins while VERA is reading. */
+.orb {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  border-radius: 999px;
+  background: conic-gradient(from 200deg, #c8f169, #7fe0c0, #9fd0ff, #d9c8ff, #fff3b0, #c8f169);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    0 6px 18px -6px rgb(127 224 192 / 0.7);
+  overflow: hidden;
+}
+.orb::before,
+.orb::after {
+  z-index: 1;
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 60%);
+  filter: blur(2px);
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 70% 80%, rgb(15 43 32 / 0.35), transparent 55%);
+}
+@keyframes vera-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes vera-breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.orb.live {
+  animation: vera-breathe 2.4s ease-in-out infinite;
+}
+.orb.live > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: vera-spin 5s linear infinite;
+}
+
+/* Donut segments draw in once. */
+@keyframes vera-arc {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+}
+.arc {
+  animation: vera-arc 900ms var(--ease) both;
+  animation-delay: calc(160ms + var(--d, 0) * 90ms);
+}
+
+@keyframes vera-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+.pulse-dot {
+  animation: vera-pulse 1.4s ease-in-out infinite;
+}
+.skeleton {
+  background: var(--card-2);
+  border-radius: 10px;
+  animation: vera-pulse 1.6s ease-in-out infinite;
+}
+
+/* ── Tab bar ────────────────────────────────────────────────────────── */
+.tabbar {
+  /* Solid: a floating bar must never let the list behind it read through. */
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+.tab-ind {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  border-radius: 999px;
+  background: var(--seg-on);
+  transition:
+    transform 380ms var(--ease),
+    opacity 200ms ease;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-tabbar {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom));
+}
+
+/* Tab pager (components/TabPager.tsx): the four tabs side by side on native scroll-snap, so a swipe drags real
+   pages 1:1 with momentum. Each panel scrolls vertically on its own; the document itself doesn't scroll. */
+html:has(.pager) {
+  overflow: hidden;
+}
+main:has(> .pager) {
+  padding-bottom: 0;
+}
+.pager {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain; /* edge history-swipe is cancelled in TabPager's touchmove guard */
+  scrollbar-width: none;
+}
+.pager::-webkit-scrollbar {
+  display: none;
+}
+.pager:not([data-ready]) {
+  visibility: hidden; /* deep-linked tab: wait one frame for the scroll offset, never flash Brief first */
+}
+.pager-panel {
+  flex: 0 0 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--ink) 16%, transparent) transparent;
+}
+@media (pointer: coarse) {
+  .pager-panel {
+    scrollbar-width: none; /* no hairline at the seam mid-swipe */
+  }
+}
+html[data-pager-moving] .tab-ind {
+  transition: none; /* follow the finger, don't chase it */
+}
+[id] {
+  scroll-margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise,
+  .word,
+  .arc,
+  .pulse-dot,
+  .skeleton,
+  .orb.live,
+  .orb.live > i,
+  dialog.sheet,
+  dialog.sheet::backdrop {
+    animation: none !important;
+  }
+  .press:active {
+    transform: none;
+  }
+  .seg-ind,
+  .tab-ind,
+  .expand {
+    transition: none;
+  }
+}

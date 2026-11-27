@@ -1,0 +1,8 @@
+# Push pipeline (pipeline/build_snapshot.py). Python 3.10+. Versions are the ones VERA was built and tested with.
+#   python -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt      (Windows: .venv\Scripts\pip)
+requests==2.34.2
+beautifulsoup4==4.15.0
+yfinance==1.8.0
+pypdf==7.1.0
+python-dotenv==1.2.4
+google-genai==2.33.0

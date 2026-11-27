@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+pipeline/cache/
+.env*
+!.env.example
+web/.env.local
+node_modules/
+.next/
+.build.log
+.tsc.log
+*.log
+web/.cache/
+dist/
+*.tsbuildinfo
+private/

@@ -1,0 +1,23 @@
+{
+  "portfolio": [
+    {"symbol": "RELIANCE",   "name": "Reliance Industries",  "sector": "Energy & Telecom"},
+    {"symbol": "HDFCBANK",   "name": "HDFC Bank",            "sector": "Banking"},
+    {"symbol": "ICICIBANK",  "name": "ICICI Bank",           "sector": "Banking"},
+    {"symbol": "BAJFINANCE", "name": "Bajaj Finance",        "sector": "NBFC"},
+    {"symbol": "TCS",        "name": "Tata Consultancy",     "sector": "IT Services"},
+    {"symbol": "INFY",       "name": "Infosys",              "sector": "IT Services"},
+    {"symbol": "PERSISTENT", "name": "Persistent Systems",   "sector": "IT Services"},
+    {"symbol": "BHARTIARTL", "name": "Bharti Airtel",        "sector": "Telecom"},
+    {"symbol": "ITC",        "name": "ITC",                  "sector": "FMCG"},
+    {"symbol": "ASIANPAINT", "name": "Asian Paints",         "sector": "Consumer"},
+    {"symbol": "TITAN",      "name": "Titan Company",        "sector": "Consumer"},
+    {"symbol": "ETERNAL",    "name": "Eternal (Zomato)",     "sector": "Internet"},
+    {"symbol": "SUNPHARMA",  "name": "Sun Pharma",           "sector": "Pharma"},
+    {"symbol": "LT",         "name": "Larsen & Toubro",      "sector": "Infrastructure"},
+    {"symbol": "HAL",        "name": "Hindustan Aeronautics","sector": "Defence"},
+    {"symbol": "POLYCAB",    "name": "Polycab India",        "sector": "Electricals"},
+    {"symbol": "DIXON",      "name": "Dixon Technologies",   "sector": "Electronics Mfg"},
+    {"symbol": "KAYNES",     "name": "Kaynes Technology",    "sector": "Electronics Mfg"}
+  ],
+  "research": ["TATAPOWER", "DMART", "PIDILITIND", "IRCTC"]
+}
