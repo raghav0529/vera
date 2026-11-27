@@ -9,7 +9,7 @@ Push and pull are one loop: any filing in the Brief opens the ledger for that co
 
 It is built to be read on a phone by someone who isn't a finance professional: every table opens with a plain-English sentence ("Profit up 16% on last year, sales up 15%"), jargon is tap-to-explain, receipts open in a bottom sheet, and the tabs swipe like pages. It installs as a PWA and has light and dark themes.
 
-**Live:** https://vera-research.vercel.app (best on a phone; add it to your home screen)
+**Live:** https://askvera.vercel.app (best on a phone; add it to your home screen)
 
 **Origin.** I started VERA from an AI-engineer build brief (a push digest plus pull research for Indian equities) and developed it as my own project. I built it with Claude Code: a lead agent that planned, reviewed and integrated, with subagents routed per task (Haiku for lookups and QA, Sonnet for bulk implementation, Opus for design and reasoning).
 

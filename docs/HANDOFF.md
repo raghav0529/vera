@@ -70,7 +70,7 @@ python tools/share_check.py    # must say Clean
 git status                     # check: no .env.local, private/, dist/, node_modules, .next
 git add -A
 git commit -m "VERA: push digest + promise ledger for Indian equities"
-gh repo create vera-research --public --source . --remote origin --push
+gh repo create vera --public --source . --remote origin --push
 ```
 - No `gh`? Create an empty repo at github.com/new, then run `git remote add origin <url>` and `git push -u origin main`.
 - Afterwards, open the repo in a private browser window to confirm it is public.
