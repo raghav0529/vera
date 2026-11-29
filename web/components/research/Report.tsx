@@ -6,9 +6,9 @@ import { ArrowUpRight, Check, ChevronDown, Clock, Minus, Quote, RotateCw, Trendi
 import type { Cite as CiteT, Outcome, Promise as PromiseT, ResearchReport, SourceDoc } from "@/lib/types";
 import { docHref, fmtDate, numWord, safeHref } from "@/lib/format";
 import { ResultsTable } from "../Results";
-import { CountUp, Expand, Orb, Sheet, WordFade } from "../motion";
+import { Expand, Sheet } from "../motion";
 import { Term } from "../Term";
-import { PageHeader, rise, SampleBadge, SectionLabel } from "../ui";
+import { PageHeader, SampleBadge, SectionLabel } from "../ui";
 
 /** Each verdict is a chip: colour and icon carry the outcome, the word carries it for everyone. */
 export const OUTCOME_META: Record<Outcome, { label: string; chip: string; Icon: typeof Check | null; ink: string }> = {
@@ -19,13 +19,14 @@ export const OUTCOME_META: Record<Outcome, { label: string; chip: string; Icon: 
   unverifiable: { label: "No evidence", chip: "chip-dashed text-ink-2", Icon: null, ink: "text-ink-2" },
 };
 const GRADED: Outcome[] = ["delivered", "partial", "missed"];
-const SEG_COLOR: Record<string, string> = { delivered: "var(--gain)", partial: "var(--amber)", missed: "var(--loss)" };
 
 export function StatusChip({ outcome, className }: { outcome: Outcome; className?: string }) {
+  const known = !!OUTCOME_META[outcome];
   const m = OUTCOME_META[outcome] ?? OUTCOME_META.unverifiable;
+  const solid = known && outcome !== "unverifiable";
   return (
-    <span className={clsx("chip", m.chip, className)}>
-      {m.Icon && <m.Icon size={13} strokeWidth={3} aria-hidden />}
+    <span className={clsx("chip", m.chip, className)} style={solid ? { border: "1px solid color-mix(in oklab, currentColor 30%, transparent)" } : undefined}>
+      {m.Icon && <m.Icon size={12} strokeWidth={2.5} aria-hidden />}
       {m.label}
     </span>
   );
@@ -67,36 +68,29 @@ function sourceHref(src: SourceDoc | undefined, page?: number | null) {
 }
 
 /** A receipt: management's verbatim words in the serif, with a citation chip that opens the source. */
-export function Cite({ cite, sources }: { cite: CiteT; sources: Map<string, SourceDoc>; tone?: "neutral" | "said" }) {
+export function Cite({ cite, sources, className }: { cite: CiteT; sources: Map<string, SourceDoc>; className?: string }) {
   const src = sources.get(cite.sourceId);
   const href = sourceHref(src, cite.page);
-  const label = (
+  const showPage = cite.page && (!href || href.includes("#page=")) ? cite.page : null;
+  const chipCls = "inline-flex min-h-8 max-w-full items-center gap-2 rounded-[4px] border border-line-strong bg-card py-1 pl-1 pr-2 text-label text-ink-2 pointer-coarse:min-h-11";
+  const body = (
     <>
-      <span className="fig rounded-full bg-card-2 px-1.5 py-0.5 text-[11px] font-extrabold text-ink">{cite.sourceId}</span>
-      <span className="min-w-0 truncate">
-        {src?.label ?? cite.sourceId}
-        {cite.page && (!href || href.includes("#page=")) ? `, page ${cite.page}` : ""}
-      </span>
+      <span className="fig shrink-0 rounded-[3px] bg-card-2 px-1.5 py-0.5 text-meta font-semibold text-ink">{cite.sourceId}</span>
+      <span className="min-w-0 break-words">{src?.label ?? cite.sourceId}</span>
+      {showPage && <span className="fig shrink-0">p. {showPage}</span>}
+      {href && <ArrowUpRight size={14} aria-hidden className="shrink-0" />}
     </>
   );
   return (
-    <figure className="mt-2 rounded-[18px] bg-card-2 px-4 pb-1.5 pt-3.5">
-      <blockquote className="said measure text-[18px] leading-[1.38] text-ink">
-        <span className="-ml-[0.4em]">“</span>
-        {cite.quote}”
-      </blockquote>
-      <figcaption className="mt-1">
+    <figure className={clsx("inset p-3", className)}>
+      <blockquote className="said measure text-ink">“{cite.quote}”</blockquote>
+      <figcaption className="mt-1.5">
         {href ? (
-          <a href={href} target="_blank" rel="noopener noreferrer" className="press inline-flex min-h-[44px] max-w-full items-center">
-            <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-card pl-1 pr-2.5 text-[12px] font-bold text-ink-2 shadow-[var(--shadow-card)] hover:text-ink">
-              {label}
-              <ArrowUpRight size={13} aria-hidden className="shrink-0" />
-            </span>
+          <a href={href} target="_blank" rel="noopener noreferrer" className={clsx(chipCls, "press hover:text-ink")}>
+            {body}
           </a>
         ) : (
-          <span className="inline-flex min-h-[44px] max-w-full items-center">
-            <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full pl-1 pr-2.5 text-[12px] font-bold text-ink-2">{label}</span>
-          </span>
+          <span className={chipCls}>{body}</span>
         )}
       </figcaption>
     </figure>
@@ -118,55 +112,7 @@ function list(parts: string[]) {
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
-const int = (n: number) => String(Math.round(n));
-
-/** Donut of the graded promises (kept, short, missed) with the credibility score in the centre. */
-function Donut({ sc, score, insufficient }: { sc: ResearchReport["ledger"]["scorecard"]; score: number; insufficient: boolean }) {
-  const R = 54;
-  const C = 2 * Math.PI * R;
-  const graded = sc.delivered + sc.partial + sc.missed;
-  const parts = GRADED.map((o) => ({ o, n: sc[o] ?? 0 })).filter((p) => p.n > 0);
-  const gap = parts.length > 1 ? 6 : 0;
-  let start = 0;
-  return (
-    <div className="relative h-[136px] w-[136px] shrink-0">
-      <svg viewBox="0 0 136 136" className="h-full w-full -rotate-90" aria-hidden>
-        <circle cx="68" cy="68" r={R} fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="12" strokeDasharray={insufficient ? "3 6" : undefined} />
-        {!insufficient &&
-          graded > 0 &&
-          parts.map((p, i) => {
-            const len = Math.max(0.5, (p.n / graded) * C - gap);
-            const rot = (start / C) * 360;
-            start += (p.n / graded) * C;
-            return (
-              <circle
-                key={p.o}
-                className="arc"
-                cx="68"
-                cy="68"
-                r={R}
-                fill="none"
-                stroke={SEG_COLOR[p.o]}
-                strokeWidth="12"
-                strokeLinecap="round"
-                strokeDasharray={`${len} ${C}`}
-                transform={`rotate(${rot + (gap ? (gap / 2 / C) * 360 : 0)} 68 68)`}
-                style={{ "--len": `${len}px`, "--d": i } as React.CSSProperties}
-              />
-            );
-          })}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        {insufficient ? (
-          <span className="figure-xl text-[44px] text-ink-2">–</span>
-        ) : (
-          <CountUp value={Math.max(0, Math.min(100, Math.round(score)))} format={int} className="figure-xl text-[44px] text-ink" />
-        )}
-        <span className="mt-1 text-[11.5px] font-bold text-ink-2">of 100</span>
-      </div>
-    </div>
-  );
-}
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function Report({
   report,
@@ -181,18 +127,26 @@ export function Report({
 }) {
   const sources = useMemo(() => new Map(report.sources.map((s) => [s.id, s])), [report.sources]);
   const [filter, setFilter] = useState<Outcome | null>(null);
+  const [more, setMore] = useState(false);
   const { ledger } = report;
   const sc = ledger.scorecard;
   const graded = sc.delivered + sc.partial + sc.missed;
   const insufficient = graded < MIN_GRADED;
 
-  const rows = useMemo(() => {
+  const groups = useMemo(() => {
     const filtered = filter ? ledger.promises.filter((p) => p.outcome === filter) : ledger.promises;
     // Oldest promise first, like a ledger; stable within a period.
-    return filtered
+    const rows = filtered
       .map((p, i) => ({ p, i }))
       .sort((a, b) => periodKey(a.p.madeIn) - periodKey(b.p.madeIn) || a.i - b.i)
       .map((x) => x.p);
+    const out: { period: string; items: PromiseT[] }[] = [];
+    for (const p of rows) {
+      const g = out[out.length - 1];
+      if (g && g.period === p.madeIn) g.items.push(p);
+      else out.push({ period: p.madeIn, items: [p] });
+    }
+    return out;
   }, [ledger.promises, filter]);
 
   const transcriptFor = (period: string) => {
@@ -210,29 +164,29 @@ export function Report({
   ]);
 
   const toggle = (o: Outcome) => setFilter((f) => (f === o ? null : o));
+  const segs = report.business.segments;
+  const anyShare = segs.some((s) => s.share != null);
 
   return (
     <article>
       <PageHeader
         back={{ href: "/research", label: "Research" }}
-        eyebrow={
-          <>
-            <span className="fig font-extrabold text-ink">{report.symbol}</span>, report of {fmtDate(report.generatedAt)}
-          </>
-        }
+        title={report.name}
+        eyebrow={`${report.symbol}, report of ${fmtDate(report.generatedAt)}.${read ? ` ${cap(read)} read.` : ""}`}
         right={sample ? <SampleBadge label="Sample report" /> : undefined}
-      >
-        <h1 className="mt-1 text-[28px] font-extrabold leading-[1.1]">{report.name}</h1>
-        {read && <p className="measure mt-1.5 text-[15px] leading-snug text-ink-2">Read {read}.</p>}
-      </PageHeader>
+      />
 
-      {/* The verdict: credibility donut, the narrative, and the graded totals that filter the ledger. */}
-      <section className="hero rise mx-4 mt-5 px-5 pb-5 pt-5" style={rise(0)} aria-label="Credibility">
-        <p className="measure text-[17px] font-bold leading-snug text-ink">{scoreSentence(sc)}</p>
-        <div className="mt-4 flex items-center gap-4">
-          <Donut sc={sc} score={ledger.credibility} insufficient={insufficient} />
-          <div className="min-w-0">
-            <p className="text-[12.5px] font-bold leading-snug text-ink-2">
+      {/* The verdict: the score set as a plain figure, the plain sentence, and one ruled row of outcome tags that
+          filter the ledger. */}
+      <section className="sheet rise mx-4 mt-4 p-4" aria-label="Credibility">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
+          <p className="fig figure-xl text-display text-ink">
+            {insufficient ? "–" : Math.max(0, Math.min(100, Math.round(ledger.credibility)))}
+            {!insufficient && <span className="ml-1 text-small font-medium tracking-normal text-ink-2">/100</span>}
+          </p>
+          <div className="min-w-0 pb-0.5">
+            <p className="text-head font-semibold text-ink">{insufficient ? "Not enough evidence yet" : credibilityWord(ledger.credibility)}</p>
+            <p className="text-label text-ink-2">
               {insufficient ? (
                 <>
                   <Term k="credibility">Credibility</Term> needs three checked promises
@@ -243,38 +197,38 @@ export function Report({
                 </>
               )}
             </p>
-            <p className="mt-1 text-[22px] font-extrabold leading-[1.15]">{insufficient ? "Not enough evidence yet" : credibilityWord(ledger.credibility)}</p>
           </div>
         </div>
 
-        <div className="mt-5 flex gap-3">
-          <Orb size={26} className="mt-0.5" />
-          <p className="measure text-[15.5px] font-medium leading-[1.5] text-ink">
-            <WordFade text={ledger.verdict} />
-          </p>
-        </div>
+        <p className="measure mt-3 text-body text-ink">{scoreSentence(sc)}</p>
 
-        <div className="mt-5" role="group" aria-label="Filter promises by outcome">
-          <div className="grid grid-cols-4 gap-2">
-            {GRADED.map((o) => (
-              <BalanceTile key={o} label={OUTCOME_META[o].label} value={sc[o] ?? 0} ink={OUTCOME_META[o].ink} active={filter === o} onClick={() => toggle(o)} />
-            ))}
-            <div className="rounded-2xl px-2.5 pb-2.5 pt-2 ring-1 ring-white/10">
-              <p className="text-[12px] font-bold text-ink-2">Checked</p>
-              <p className="fig mt-1 text-[26px] font-extrabold leading-none">{graded}</p>
+        {/* Two ruled rows of outcome tags that filter the ledger: what the score counts, and what it leaves out. */}
+        <div role="group" aria-label="Filter promises by outcome" className="mt-3 divide-y divide-line border-y border-line">
+          {[
+            { label: "In the score", outcomes: GRADED },
+            { label: "Not scored", outcomes: ["pending", "unverifiable"] as Outcome[] },
+          ].map((row) => (
+            <div key={row.label} className="flex flex-wrap items-center gap-x-0.5">
+              <span className="w-[5.75rem] shrink-0 text-meta text-ink-3">{row.label}</span>
+              {row.outcomes.map((o) => (
+                <FilterTag key={o} outcome={o} value={sc[o] ?? 0} active={filter === o} onClick={() => toggle(o)} />
+              ))}
             </div>
-          </div>
-          <p className="mt-4 text-[12.5px] font-bold text-ink-2">
-            Not in the score: <Term k="pending">pending</Term> and <Term k="unverifiable">no evidence</Term>
+          ))}
+        </div>
+
+        <div className="mt-3 border-t border-line pt-3">
+          <p className={clsx("measure text-small text-ink", !more && "line-clamp-3")} id="vera-summary">
+            {ledger.verdict}
           </p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink-2">
-            <FilterChip active={filter === "pending"} disabled={!sc.pending} onClick={() => toggle("pending")}>
-              {sc.pending ?? 0} pending
-            </FilterChip>
-            <FilterChip active={filter === "unverifiable"} disabled={!sc.unverifiable} onClick={() => toggle("unverifiable")}>
-              {sc.unverifiable ?? 0} with no evidence
-            </FilterChip>
-          </p>
+          <button
+            onClick={() => setMore((m) => !m)}
+            aria-expanded={more}
+            aria-controls="vera-summary"
+            className="press -ml-1 flex min-h-11 items-center rounded-lg px-1 text-label font-medium text-accent hover:underline"
+          >
+            {more ? "Show less" : "Read VERA’s summary"}
+          </button>
         </div>
       </section>
 
@@ -283,7 +237,7 @@ export function Report({
         <SectionLabel
           right={
             filter ? (
-              <button onClick={() => setFilter(null)} className="press -my-2 flex h-11 items-center gap-1.5 rounded-full bg-card px-3.5 text-[13px] font-bold text-ink shadow-[var(--shadow-card)]">
+              <button onClick={() => setFilter(null)} className="press btn btn-line text-label font-medium">
                 <X size={14} aria-hidden /> {OUTCOME_META[filter].label}, show all {ledger.promises.length}
               </button>
             ) : (
@@ -294,16 +248,41 @@ export function Report({
           Promise ledger
         </SectionLabel>
         {ledger.promises.length === 0 ? (
-          <p className="card measure mx-4 px-4 py-4 text-[15px] leading-relaxed text-ink-2">
+          <p className="sheet measure mx-4 p-4 text-body text-ink-2">
             Management made no specific, checkable commitments in the last four calls. That is itself a signal: they don’t guide.
           </p>
         ) : (
-          <ol className="px-4">
-            {rows.map((p, i) => {
-              const first = i === 0 || rows[i - 1].madeIn !== p.madeIn;
-              return <PromiseCard key={p.id} p={p} index={i} sources={sources} period={first ? p.madeIn : null} transcript={first ? transcriptFor(p.madeIn) : undefined} />;
+          <div className="px-4">
+            {groups.map((g, gi) => {
+              const transcript = transcriptFor(g.period);
+              const tHref = transcript ? safeHref(transcript.url) : null;
+              return (
+                <div key={g.period} className={gi > 0 ? "mt-4" : undefined}>
+                  <div className="flex min-h-11 items-center justify-between gap-3 px-1">
+                    <h3 className="fig text-small font-semibold text-ink">
+                      Promised on the {g.period} <Term k="earningsCall">call</Term>
+                    </h3>
+                    {tHref && (
+                      <a
+                        href={tHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${transcript!.label}`}
+                        className="press -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-label font-medium text-accent hover:underline"
+                      >
+                        Transcript <ArrowUpRight size={14} aria-hidden />
+                      </a>
+                    )}
+                  </div>
+                  <ol className="sheet rows">
+                    {g.items.map((p) => (
+                      <PromiseRow key={p.id} p={p} sources={sources} />
+                    ))}
+                  </ol>
+                </div>
+              );
             })}
-          </ol>
+          </div>
         )}
       </section>
 
@@ -311,21 +290,26 @@ export function Report({
       {report.financials.quarters.length > 0 && (
         <section aria-label="Reported numbers">
           <SectionLabel right={report.financials.quarters[0]?.basis}>Reported numbers</SectionLabel>
-          <div className="card mx-4 overflow-hidden pt-2">
+          <div className="sheet mx-4 overflow-hidden pt-2">
             <ResultsTable quarters={report.financials.quarters} />
           </div>
-          {report.financials.note && <p className="measure px-5 pt-2 text-[12.5px] text-ink-2">{report.financials.note}</p>}
+          {report.financials.note && <p className="measure px-5 pt-2 text-label text-ink-2">{report.financials.note}</p>}
         </section>
       )}
 
       {/* Business snapshot */}
       <section aria-label="Business">
         <SectionLabel>The business</SectionLabel>
-        <div className="card mx-4 px-4 pb-2 pt-4">
-          <p className="measure text-[15.5px] font-semibold leading-[1.45] text-ink">{report.business.oneLiner}</p>
-          <Segments segments={report.business.segments} />
-          {report.business.cite && <Cite cite={report.business.cite} sources={sources} />}
-          <div className="h-2" />
+        <div className="sheet rows mx-4">
+          <p className="measure p-4 text-body text-ink">{report.business.oneLiner}</p>
+          {segs.map((s) => (
+            <SegmentRow key={s.name} s={s} anyShare={anyShare} />
+          ))}
+          {report.business.cite && (
+            <div className="p-4">
+              <Cite cite={report.business.cite} sources={sources} />
+            </div>
+          )}
         </div>
       </section>
 
@@ -333,14 +317,14 @@ export function Report({
       {report.guidance.length > 0 && (
         <section aria-label="Current guidance">
           <SectionLabel>What they’re promising now</SectionLabel>
-          <ul className="card mx-4 overflow-hidden">
+          <ul className="sheet rows mx-4">
             {report.guidance.map((g, i) => (
               <Expandable
                 key={i}
                 head={
                   <>
-                    <p className="text-[12.5px] font-bold text-ink-2">{g.topic}</p>
-                    <p className="measure mt-0.5 text-[14.5px] font-semibold leading-snug">{g.statement}</p>
+                    <p className="text-meta text-ink-2">{g.topic}</p>
+                    <p className="measure text-small font-medium text-ink">{g.statement}</p>
                   </>
                 }
               >
@@ -359,19 +343,19 @@ export function Report({
             {(["bull", "bear"] as const)
               .filter((side) => report.bullBear[side].length > 0)
               .map((side) => (
-                <div key={side} className="card px-4 pb-2 pt-4">
-                  <span className={clsx("chip", side === "bull" ? "chip-gain" : "chip-loss")}>
-                    {side === "bull" ? <TrendingUp size={13} strokeWidth={2.5} aria-hidden /> : <TrendingDown size={13} strokeWidth={2.5} aria-hidden />}
-                    {side === "bull" ? "Bull case" : "Bear case"}
-                  </span>
-                  <ul>
-                    {report.bullBear[side].map((b, i) => (
-                      <li key={i} className={clsx("pb-2 pt-3", i > 0 && "border-t border-line")}>
-                        <p className="measure text-[15px] font-bold leading-snug">{b.point}</p>
-                        <Cite cite={b.cite} sources={sources} />
-                      </li>
-                    ))}
-                  </ul>
+                <div key={side} className="sheet rows">
+                  <div className="p-4 pb-3">
+                    <span className={clsx("chip", side === "bull" ? "chip-gain" : "chip-loss")}>
+                      {side === "bull" ? <TrendingUp size={12} strokeWidth={2.5} aria-hidden /> : <TrendingDown size={12} strokeWidth={2.5} aria-hidden />}
+                      {side === "bull" ? "Bull case" : "Bear case"}
+                    </span>
+                  </div>
+                  {report.bullBear[side].map((b, i) => (
+                    <div key={i} className="p-4">
+                      <h3 className="measure text-small font-semibold text-ink">{b.point}</h3>
+                      <Cite cite={b.cite} sources={sources} className="mt-2" />
+                    </div>
+                  ))}
                 </div>
               ))}
           </div>
@@ -381,34 +365,34 @@ export function Report({
       {/* Sources + receipt */}
       <section aria-label="Sources">
         <SectionLabel>Sources read</SectionLabel>
-        <ul className="card mx-4 overflow-hidden">
+        <ul className="sheet rows mx-4">
           {report.sources.map((s) => (
-            <li key={s.id} className="border-b border-line last:border-b-0">
+            <li key={s.id}>
               <SourceRow s={s} />
             </li>
           ))}
         </ul>
       </section>
 
-      <footer className="px-5 pb-6 pt-6 text-[13px] leading-relaxed text-ink-2">
+      <footer className="px-5 pb-6 pt-6 text-label text-ink-2">
         <p>
-          <span className="fig font-bold text-ink">{report.cost.calls}</span> model {report.cost.calls === 1 ? "call" : "calls"},{" "}
-          <span className="fig font-bold text-ink">{Math.round(tokens / 1000).toLocaleString("en-IN")}k</span> tokens,{" "}
+          <span className="fig font-medium text-ink">{report.cost.calls}</span> model {report.cost.calls === 1 ? "call" : "calls"},{" "}
+          <span className="fig font-medium text-ink">{Math.round(tokens / 1000).toLocaleString("en-IN")}k</span> tokens,{" "}
           {report.cost.cached ? (
             "served from cache"
           ) : (
             <>
-              built in <span className="fig font-bold text-ink">{Math.round((report.cost.ms || elapsedMs) / 1000)}</span> s
+              built in <span className="fig font-medium text-ink">{Math.round((report.cost.ms || elapsedMs) / 1000)}</span> s
             </>
           )}
           .
         </p>
-        <p className="text-[12.5px]">
-          {list(report.cost.models)}, generated {fmtDate(report.generatedAt)}.
+        <p>
+          {cap(list(report.cost.models))}, generated {fmtDate(report.generatedAt)}.
         </p>
         {onRefresh && report.cost.cached && (
-          <button onClick={onRefresh} className="press mt-2 flex h-11 items-center gap-1.5 text-[13px] font-bold text-ink-2 hover:text-ink">
-            <RotateCw size={13} aria-hidden /> Rebuild from latest documents
+          <button onClick={onRefresh} className="press btn btn-line mt-3 text-label font-medium">
+            <RotateCw size={14} aria-hidden /> Rebuild from latest documents
           </button>
         )}
       </footer>
@@ -416,36 +400,23 @@ export function Report({
   );
 }
 
-function BalanceTile({ label, value, ink, active, onClick }: { label: string; value: number; ink: string; active: boolean; onClick: () => void }) {
+/** One outcome in the ruled tag row: its count (in the verdict's colour when graded) and its word. Filters the ledger. */
+function FilterTag({ outcome, value, active, onClick }: { outcome: Outcome; value: number; active: boolean; onClick: () => void }) {
+  const m = OUTCOME_META[outcome];
   return (
     <button
       onClick={onClick}
       disabled={!value}
       aria-pressed={active}
-      aria-label={`${label}: ${value}. Show only these`}
+      aria-label={`${m.label}: ${value}. Show only these`}
       className={clsx(
-        "press rounded-2xl px-2.5 pb-2.5 pt-2 text-left",
-        active ? "bg-white/[0.16] ring-2 ring-lime" : "bg-white/[0.07] enabled:hover:bg-white/[0.11]",
+        "press inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-label",
+        active ? "bg-accent-soft text-accent" : "text-ink-2 enabled:hover:bg-card-2",
+        "disabled:cursor-default",
       )}
     >
-      <span className="block text-[12px] font-bold text-ink-2">{label}</span>
-      <span className={clsx("fig mt-1 block text-[26px] font-extrabold leading-none", value ? ink : "text-ink-2/60")}>{value}</span>
-    </button>
-  );
-}
-
-function FilterChip({ active, disabled, onClick, children }: { active: boolean; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={active}
-      className={clsx(
-        "press fig inline-flex h-11 items-center rounded-full px-3.5 text-[13px] font-bold disabled:opacity-50",
-        active ? "bg-lime text-lime-ink" : "bg-white/[0.07] text-ink enabled:hover:bg-white/[0.12]",
-      )}
-    >
-      {children}
+      <span className={clsx("fig font-semibold", active ? "text-accent" : value && GRADED.includes(outcome) ? m.ink : "text-ink")}>{value}</span>
+      {m.label}
     </button>
   );
 }
@@ -454,12 +425,12 @@ function SourceRow({ s }: { s: SourceDoc }) {
   const href = safeHref(s.url);
   const body = (
     <>
-      <span className="fig flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-card-2 px-2 text-[12px] font-extrabold text-ink">{s.id}</span>
-      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{s.label}</span>
-      {href && <ArrowUpRight size={17} aria-hidden className="shrink-0 text-ink-2" />}
+      <span className="fig flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-card-2 px-1.5 text-meta font-semibold text-ink">{s.id}</span>
+      <span className="min-w-0 flex-1 text-small">{s.label}</span>
+      {href && <ArrowUpRight size={16} aria-hidden className="shrink-0 text-ink-2" />}
     </>
   );
-  const cls = "flex min-h-[56px] items-center gap-3 px-4 py-2";
+  const cls = "flex min-h-11 items-center gap-3 px-4 py-2";
   return href ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={clsx(cls, "press hover:bg-card-2")}>
       {body}
@@ -472,133 +443,95 @@ function SourceRow({ s }: { s: SourceDoc }) {
 function Expandable({ head, children }: { head: React.ReactNode; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="border-b border-line last:border-b-0">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press flex w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-card-2">
+    <li>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press flex min-h-11 w-full items-start gap-3 px-4 py-3 text-left hover:bg-card-2">
         <div className="min-w-0 flex-1">{head}</div>
         <ChevronDown size={18} className={clsx("mt-1 shrink-0 text-ink-2 transition-transform duration-300", open && "rotate-180")} aria-hidden />
       </button>
-      <Expand open={open} className="px-4 pb-3">
+      <Expand open={open} className="px-4 pb-4">
         {children}
       </Expand>
     </li>
   );
 }
 
-function PromiseCard({
-  p,
-  index,
-  sources,
-  period,
-  transcript,
-}: {
-  p: PromiseT;
-  index: number;
-  sources: Map<string, SourceDoc>;
-  period: string | null;
-  transcript?: SourceDoc;
-}) {
+function PromiseRow({ p, sources }: { p: PromiseT; sources: Map<string, SourceDoc> }) {
   const [open, setOpen] = useState(false);
-  const tHref = transcript ? safeHref(transcript.url) : null;
   const terms = [p.target && `target ${p.target}`, p.dueBy && `by ${p.dueBy}`].filter(Boolean).join(", ");
   const didFallback = p.outcome === "pending" ? "Not due yet." : "Nothing later on the record.";
   const quotes = 1 + p.evidence.length;
+  const graded = OUTCOME_META[p.outcome]?.label ?? "No evidence";
   return (
-    <li className="rise" style={rise(Math.min(index, 8) + 1)}>
-      {period && (
-        <div className="flex min-h-[44px] items-center justify-between gap-3 px-1 pb-1 pt-2">
-          <p className="fig text-[14px] font-extrabold">
-            Promised on the {period} <Term k="earningsCall">call</Term>
-          </p>
-          {tHref && (
-            <a href={tHref} target="_blank" rel="noopener noreferrer" aria-label={`Open ${transcript!.label}`} className="press inline-flex h-11 items-center">
-              <span className="chip bg-card shadow-[var(--shadow-card)] hover:text-ink">
-                Transcript <ArrowUpRight size={13} aria-hidden />
-              </span>
-            </a>
-          )}
-        </div>
-      )}
-      <div className="card mb-3 px-4 pb-3 pt-4">
-        <div className="flex items-start justify-between gap-3">
-          <span className="pt-1 text-[13px] font-bold text-ink-2">{p.topic}</span>
-          <VerdictChip outcome={p.outcome} />
-        </div>
-        <dl className="mt-2.5 grid grid-cols-[36px_minmax(0,1fr)] gap-x-2.5 gap-y-2">
-          <dt className="pt-[3px] text-[12px] font-bold text-ink-2">Said</dt>
-          <dd className="text-[15px] font-semibold leading-snug text-ink">
-            {p.claim}
-            {terms && <span className="mt-0.5 block text-[13px] font-medium text-ink-2">{terms.charAt(0).toUpperCase() + terms.slice(1)}</span>}
-          </dd>
-          <dt className="pt-[3px] text-[12px] font-bold text-ink-2">Did</dt>
-          <dd className={clsx("line-clamp-3 text-[15px] leading-snug", p.actual ? "font-semibold text-ink" : "text-ink-2")}>{p.actual ?? didFallback}</dd>
-        </dl>
-        <button
-          onClick={() => setOpen(true)}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          className="press mt-3 flex h-11 w-full items-center justify-between gap-2 rounded-full bg-card-2 pl-4 pr-1.5 text-[13.5px] font-bold text-ink"
-        >
-          <span className="flex items-center gap-2">
-            <Quote size={15} aria-hidden /> Receipts
-          </span>
-          <span className="chip fig bg-card">
-            {quotes} {quotes === 1 ? "quote" : "quotes"}
-          </span>
-        </button>
+    <li className="p-4">
+      <div className="flex items-start justify-between gap-3">
+        <span className="pt-0.5 text-label text-ink-2">{p.topic}</span>
+        <VerdictChip outcome={p.outcome} />
       </div>
+      <dl className="mt-3 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 gap-y-2">
+        <dt className="pt-0.5 text-label text-ink-3">Said</dt>
+        <dd className="text-small text-ink">
+          {p.claim}
+          {terms && <span className="mt-0.5 block text-label text-ink-2">{cap(terms)}</span>}
+        </dd>
+        <dt className="pt-0.5 text-label text-ink-3">Did</dt>
+        <dd className={clsx("line-clamp-3 text-small", p.actual ? "text-ink" : "text-ink-2")}>{p.actual ?? didFallback}</dd>
+      </dl>
+      <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="press btn btn-soft mt-3 w-full justify-between">
+        <span className="flex items-center gap-2">
+          <Quote size={15} aria-hidden /> Receipts
+        </span>
+        <span className="fig text-label font-normal text-ink-2">
+          {quotes} {quotes === 1 ? "quote" : "quotes"}
+        </span>
+      </button>
       <Sheet open={open} onClose={() => setOpen(false)} label={`${p.topic}: receipts`}>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] font-bold text-ink-2">
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-label text-ink-2">
             {p.topic}, made in <span className="fig">{p.madeIn}</span>
           </span>
           <VerdictChip outcome={p.outcome} />
         </div>
-        <h2 className="mt-2 text-[20px] font-extrabold leading-snug">{p.claim}</h2>
-        {terms && <p className="mt-1 text-[13.5px] font-semibold text-ink-2">{terms.charAt(0).toUpperCase() + terms.slice(1)}</p>}
+        <h2 className="mt-2 text-head font-semibold text-ink">{p.claim}</h2>
+        {terms && <p className="mt-1 text-small text-ink-2">{cap(terms)}</p>}
 
-        <p className="mt-5 text-[13px] font-extrabold text-ink">Said</p>
-        <Cite cite={p.said} sources={sources} />
+        <h3 className="mt-5 text-label font-semibold text-ink-2">Said</h3>
+        <Cite cite={p.said} sources={sources} className="mt-2" />
 
-        <p className="mt-4 text-[13px] font-extrabold text-ink">What happened</p>
+        <h3 className="mt-5 text-label font-semibold text-ink-2">What happened</h3>
         {p.evidence.length > 0 ? (
-          p.evidence.map((c, i) => <Cite key={i} cite={c} sources={sources} />)
+          <div className="space-y-2 pt-2">
+            {p.evidence.map((c, i) => (
+              <Cite key={i} cite={c} sources={sources} />
+            ))}
+          </div>
         ) : (
-          <p className="mt-2 rounded-[18px] border-[1.5px] border-dashed border-line px-4 py-3 text-[14.5px] text-ink-2">No later document addresses this.</p>
+          <p className="mt-2 rounded-[6px] border border-dashed border-line-strong px-3 py-3 text-small text-ink-2">No later document addresses this.</p>
         )}
 
-        <div className="mt-4 flex gap-3 rounded-[18px] bg-mint/70 px-4 py-3.5">
-          <Orb size={22} className="mt-0.5" />
-          <p className="measure text-[14.5px] leading-snug text-ink">
-            <span className="font-extrabold">Why this verdict: </span>
-            {p.assessment}
-          </p>
+        <div className="inset mt-5 p-3">
+          <p className="text-label font-semibold text-ink">Why VERA graded it {graded}</p>
+          <p className="measure mt-1 text-small text-ink">{p.assessment}</p>
         </div>
       </Sheet>
     </li>
   );
 }
 
-function Segments({ segments }: { segments: ResearchReport["business"]["segments"] }) {
-  if (segments.length === 0) return null;
-  const anyShare = segments.some((s) => s.share != null);
+function SegmentRow({ s, anyShare }: { s: ResearchReport["business"]["segments"][number]; anyShare: boolean }) {
   return (
-    <ul className="mt-3">
-      {segments.map((s) => (
-        <li key={s.name} className="border-t border-line py-2.5">
-          <div className="flex items-baseline gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[14.5px] font-bold leading-snug">{s.name}</p>
-              {s.note && <p className="text-[13px] text-ink-2">{s.note}</p>}
-            </div>
-            {anyShare && <span className="fig shrink-0 text-[16px] font-extrabold">{s.share != null ? `${Math.round(s.share)}%` : "—"}</span>}
-          </div>
-          {s.share != null && (
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-card-2" aria-hidden>
-              <div className="h-full rounded-full bg-gain/70" style={{ width: `${Math.min(100, Math.max(0, s.share))}%` }} />
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div className="px-4 py-3">
+      <div className="flex items-baseline gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-small font-semibold text-ink">{s.name}</p>
+          {s.note && <p className="text-label text-ink-2">{s.note}</p>}
+        </div>
+        {anyShare && <span className="fig shrink-0 text-small font-semibold text-ink">{s.share != null ? `${Math.round(s.share)}%` : "—"}</span>}
+      </div>
+      {s.share != null && (
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+          <div className="h-full rounded-full bg-ink-3" style={{ width: `${Math.min(100, Math.max(0, s.share))}%` }} />
+        </div>
+      )}
+    </div>
   );
 }

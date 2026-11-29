@@ -3,12 +3,12 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Check, RotateCw } from "lucide-react";
+import { Check, ChevronRight, RotateCw } from "lucide-react";
 import { startRun, useResearchRun, type RunState, type StageName } from "@/lib/research-client";
 import { useHydrated } from "@/lib/local-store";
 import { normaliseSymbol } from "@/lib/format";
-import { LoadingBlock, Monogram, PageHeader, rise } from "../ui";
-import { Orb, WordFade } from "../motion";
+import { LoadingBlock, Monogram, PageHeader, SectionLabel } from "../ui";
+import { Orb } from "../motion";
 import { Report } from "./Report";
 import { ResearchHome } from "./ResearchHome";
 
@@ -74,16 +74,16 @@ function Offer({ symbol }: { symbol: string }) {
   return (
     <>
       <PageHeader back={{ href: "/research", label: "Research" }} title={<span className="fig">{symbol}</span>}>
-        <p className="measure mt-1.5 text-[15px] leading-snug text-ink-2">Checking what management promised against what it delivered.</p>
+        <p className="measure mt-2 text-body text-ink-2">Checking what management promised against what it delivered.</p>
       </PageHeader>
       <div className="px-4 pt-5">
-        <div className="card rise px-5 py-5" style={rise(0)}>
-          <p className="text-[20px] font-extrabold leading-tight">No report for {symbol} yet.</p>
-          <p className="measure mt-2 text-[14.5px] leading-relaxed text-ink-2">
+        <div className="sheet rise p-4">
+          <h2 className="text-head font-semibold text-ink">No report for {symbol} yet.</h2>
+          <p className="measure mt-2 text-small text-ink-2">
             VERA can read {symbol}’s last four earnings calls now and check each promise against what happened. It takes 30 to 60 seconds, and only a few live reports can run each hour.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button onClick={() => startRun(symbol)} className="press btn btn-ink">
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button onClick={() => startRun(symbol)} className="press btn btn-primary">
               Research {symbol}
             </button>
             <Link href="/research/TATAPOWER?mock=1" className="press btn btn-line">
@@ -103,19 +103,20 @@ function ReadyNow({ symbol, label }: { symbol: string; label: string }) {
     .slice(0, 4);
   if (!alternatives.length) return null;
   return (
-    <div className="mt-7 px-4">
-      <p className="px-1 pb-2.5 text-[13px] font-bold text-ink-2">{label}</p>
-      <ul className="flex flex-wrap gap-2">
+    <section aria-label="Ready to read now">
+      <SectionLabel>{label}</SectionLabel>
+      <ul className="sheet rows mx-4">
         {alternatives.map((s) => (
           <li key={s}>
-            <Link href={`/research/${encodeURIComponent(s)}`} className="press fig inline-flex h-11 items-center gap-2 rounded-full bg-card pl-1.5 pr-4 text-[13.5px] font-extrabold text-ink shadow-[var(--shadow-card)]">
+            <Link href={`/research/${encodeURIComponent(s)}`} className="press flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-card-2">
               <Monogram symbol={s} size={32} />
-              {s}
+              <span className="fig min-w-0 flex-1 text-small font-semibold text-ink">{s}</span>
+              <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden />
             </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -142,25 +143,29 @@ function Shell({ symbol, state, mock }: { symbol: string; state: RunState; mock?
       <>
         <PageHeader back={{ href: "/research", label: "Research" }} title={<span className="fig">{symbol}</span>} />
         <div className="px-4 pt-5">
-          <div className="card rise px-5 py-5" style={rise(0)}>
-            <p className="text-[20px] font-extrabold leading-tight">
+          <div className="sheet rise p-4" role="alert">
+            <h2 className="text-head font-semibold text-ink">
               {state.rateLimited ? "Live research is taking a breather." : state.notFound ? `Couldn’t find ${symbol}.` : "Couldn’t build this report."}
-            </p>
-            <p className="measure mt-2 text-[14.5px] leading-relaxed text-ink-2">{state.error}</p>
-            {state.notFound ? (
-              <p className="measure mt-2 text-[13px] text-ink-2">Check the ticker: VERA needs an NSE symbol, like TATAPOWER or M&amp;M, for a company that publishes its earnings-call transcripts.</p>
-            ) : !state.rateLimited && (
-              <p className="measure mt-2 text-[13px] text-ink-2">
-                This usually means the company’s transcripts aren’t published where VERA looks, or the symbol isn’t an NSE ticker.
-              </p>
+            </h2>
+            {state.rateLimited ? (
+              <p className="measure mt-2 text-small text-ink-2">{state.error}</p>
+            ) : state.notFound ? (
+              <>
+                <p className="measure mt-2 text-small text-ink-2">{state.error}</p>
+                <p className="measure mt-2 text-label text-ink-2">
+                  This usually means the company’s transcripts aren’t published where VERA looks, or the symbol isn’t an NSE ticker.
+                </p>
+              </>
+            ) : (
+              <p className="measure mt-2 text-small text-ink-2">Something went wrong on VERA’s side. Try again in a minute, or read one of the ready reports below.</p>
             )}
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {state.notFound ? (
-                <Link href="/research" className="press btn btn-ink">
+                <Link href="/research" className="press btn btn-primary">
                   Search another ticker
                 </Link>
               ) : (
-                <button onClick={() => startRun(symbol, { mock })} className="press btn btn-ink">
+                <button onClick={() => startRun(symbol, { mock })} className="press btn btn-primary">
                   <RotateCw size={15} aria-hidden /> Try again
                 </button>
               )}
@@ -179,59 +184,52 @@ function Shell({ symbol, state, mock }: { symbol: string; state: RunState; mock?
   return (
     <>
       <PageHeader back={{ href: "/research", label: "Research" }} title={<span className="fig">{symbol}</span>}>
-        <p className="measure mt-1.5 text-[15px] leading-snug text-ink-2">Checking what management promised against what it delivered.</p>
+        <p className="measure mt-2 text-body text-ink-2">Checking what management promised against what it delivered.</p>
       </PageHeader>
       <div className="px-4 pt-5" aria-live="polite" aria-busy="true">
-        <section className="hero rise px-5 pb-5 pt-6" style={rise(0)} aria-label="Reading">
-          <div className="flex items-center justify-between">
-            <Orb size={56} live />
-            <span className="fig rounded-full bg-white/[0.08] px-3 py-1.5 text-[14px] font-extrabold">{fmtElapsed(state.elapsedMs)}</span>
+        <section className="sheet rise p-4" aria-label="Reading">
+          <div className="flex items-center gap-3">
+            <Orb size={32} live />
+            <p className="min-w-0 flex-1 text-title text-ink">{liveMsg}</p>
+            <span className="fig shrink-0 text-small font-semibold text-ink-2">{fmtElapsed(state.elapsedMs)}</span>
           </div>
-          <p className="mt-5 min-h-[56px] text-[19px] font-bold leading-snug">
-            <WordFade key={liveMsg} text={liveMsg} step={40} />
-          </p>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-lime transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line">
+            <div className="h-full rounded-full bg-accent transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-2.5 text-[13px] font-semibold text-ink-2">
+          <p className="mt-3 text-label text-ink-2">
             {mock ? "Sample run" : state.elapsedMs >= 1500 ? "Not in today’s briefing set, so VERA is reading four earnings calls live. Usually 30 to 60 seconds." : "Usually 30 to 60 seconds"}
           </p>
         </section>
 
-        <ol className="card rise mt-3 overflow-hidden" style={rise(1)}>
+        <ol className="sheet rows rise mt-3">
           {STAGES.map((s, i) => {
             const status = i < current ? "done" : i === current ? "active" : "todo";
             const msg = status === "active" && last && ORDER[last.stage] === i ? last.message : s.idle;
             return (
-              <li key={s.key} className="flex min-h-[64px] items-center gap-3.5 border-b border-line px-4 py-3 last:border-b-0">
-                <span
-                  className={clsx(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                    status === "done" ? "bg-gain-soft text-gain" : status === "active" ? "bg-hero" : "border-[1.5px] border-dashed border-line",
-                  )}
-                  aria-hidden
-                >
-                  {status === "done" && <Check size={16} strokeWidth={3} />}
-                  {status === "active" && <span className="pulse-dot h-2.5 w-2.5 rounded-full bg-lime" />}
+              <li key={s.key} className="flex min-h-14 items-center gap-3 px-4 py-3">
+                <span className="flex size-6 shrink-0 items-center justify-center" aria-hidden>
+                  {status === "done" && <Check size={18} strokeWidth={2.5} className="text-gain" />}
+                  {status === "active" && <span className="pulse-dot size-2.5 rounded-full bg-accent" />}
+                  {status === "todo" && <span className="size-4 rounded-full border-[1.5px] border-line-strong" />}
                 </span>
                 <div className="min-w-0">
-                  <p className={clsx("text-[14.5px] font-extrabold", status === "todo" ? "text-ink-2" : "text-ink")}>{s.label}</p>
-                  <p className="text-[13px] leading-snug text-ink-2">{msg}</p>
+                  <p className={clsx("text-small font-semibold", status === "todo" ? "text-ink-2" : "text-ink")}>{s.label}</p>
+                  <p className="text-label text-ink-2">{msg}</p>
                 </div>
               </li>
             );
           })}
         </ol>
       </div>
-      <div className="measure px-5 pt-5 text-[13px] leading-relaxed text-ink-2">
+      <div className="measure px-5 pt-5 text-label text-ink-2">
         <p>Grounded only in {symbol}’s own documents. No news, no broker notes, no model memory.</p>
         <p className="mt-2">You can leave this page. VERA keeps reading, and the report will be here when you’re back.</p>
       </div>
       {state.log.length > 1 && (
-        <ul className="mx-5 mt-4 space-y-1 text-[12.5px] text-ink-2">
+        <ul className="mx-5 mt-4 space-y-1 text-label text-ink-2">
           {state.log.slice(-5, -1).map((l, i) => (
             <li key={`${l.atMs}-${i}`}>
-              <span className="fig mr-2 font-bold text-ink">{fmtElapsed(l.atMs)}</span>
+              <span className="fig mr-2 font-medium text-ink">{fmtElapsed(l.atMs)}</span>
               {l.message}
             </li>
           ))}

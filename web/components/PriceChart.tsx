@@ -14,8 +14,8 @@ const VOL_TOP = 156;
 const PAD_R = 6;
 
 /**
- * Close as a smooth line with a lime area fill, volume underneath, touch/mouse scrubbing. Built for the dark
- * hero card. Days whose volume crossed the alert multiple are lit in lime.
+ * Close as a smooth accent line with a soft area fill, volume underneath, touch/mouse scrubbing. Built for a white
+ * sheet. Days whose volume crossed the alert multiple are amber.
  */
 export function PriceChart({ price, volMultiple = 2 }: { price: PriceBlock; volMultiple?: number }) {
   const h = price.history;
@@ -71,20 +71,20 @@ export function PriceChart({ price, volMultiple = 2 }: { price: PriceBlock; volM
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-3 px-5">
+      <div className="flex items-start justify-between gap-3 px-4">
         <div className="min-w-0">
-          <p className="text-[12.5px] font-semibold text-ink-2">{fmtDate(active.d, true)}</p>
+          <p className="text-label text-ink-2">{fmtDate(active.d, true)}</p>
           <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-            <span className="fig text-[20px] font-extrabold">{fmtPrice(active.c)}</span>
-            <span className={clsx("fig text-[14px] font-bold", toneClass(dayChg))}>{fmtPct(dayChg)}</span>
+            <span className="fig text-head font-semibold text-ink">{fmtPrice(active.c)}</span>
+            <span className={clsx("fig text-small font-semibold", toneClass(dayChg))}>{fmtPct(dayChg)}</span>
           </p>
-          <p className="text-[12.5px] font-semibold text-ink-2">
+          <p className="text-label text-ink-2">
             Volume <span className="fig text-ink">{fmtVolume(active.v)}</span>
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-[12.5px] font-semibold text-ink-2">{h.length} sessions</p>
-          <p className={clsx("fig mt-0.5 text-[16px] font-extrabold", toneClass(periodChg))}>{fmtPct(periodChg)}</p>
+          <p className="text-label text-ink-2">{h.length} sessions</p>
+          <p className={clsx("fig mt-0.5 text-body font-semibold", toneClass(periodChg))}>{fmtPct(periodChg)}</p>
         </div>
       </div>
       <div className="mt-3 px-3">
@@ -100,22 +100,22 @@ export function PriceChart({ price, volMultiple = 2 }: { price: PriceBlock; volM
         >
           <defs>
             <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="var(--lime)" stopOpacity="0.32" />
-              <stop offset="1" stopColor="var(--lime)" stopOpacity="0" />
+              <stop offset="0" stopColor="var(--accent)" stopOpacity="0.1" />
+              <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 0.5, 1].map((t) => (
-            <line key={t} x1={0} x2={W} y1={PRICE_TOP + t * PRICE_H} y2={PRICE_TOP + t * PRICE_H} stroke="rgb(255 255 255 / 0.08)" strokeDasharray="2 5" strokeWidth={1} />
+            <line key={t} x1={0} x2={W} y1={PRICE_TOP + t * PRICE_H} y2={PRICE_TOP + t * PRICE_H} stroke="var(--line)" strokeDasharray="2 5" strokeWidth={1} />
           ))}
-          <line x1={0} x2={W} y1={geo.y(first)} y2={geo.y(first)} stroke="rgb(255 255 255 / 0.3)" strokeDasharray="2 3" strokeWidth={0.75} />
-          <text x={W - PAD_R} y={geo.y(geo.max) - 4} textAnchor="end" className="fig fill-on-hero-2 text-[10px] font-semibold">
+          <line x1={0} x2={W} y1={geo.y(first)} y2={geo.y(first)} stroke="var(--line-strong)" strokeDasharray="2 3" strokeWidth={0.75} />
+          <text x={W - PAD_R} y={geo.y(geo.max) - 4} textAnchor="end" className="fig fill-ink-2 text-meta">
             {fmtPrice(geo.max)}
           </text>
-          <text x={W - PAD_R} y={geo.y(geo.min) + 13} textAnchor="end" className="fig fill-on-hero-2 text-[10px] font-semibold">
+          <text x={W - PAD_R} y={geo.y(geo.min) + 13} textAnchor="end" className="fig fill-ink-2 text-meta">
             {fmtPrice(geo.min)}
           </text>
           <path d={geo.area} fill={`url(#${gid})`} />
-          <path d={geo.line} fill="none" stroke="var(--lime)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={geo.line} fill="none" stroke="var(--accent)" strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
           {geo.bars.map((b, i) => (
             <rect
               key={i}
@@ -124,17 +124,16 @@ export function PriceChart({ price, volMultiple = 2 }: { price: PriceBlock; volM
               width={bw}
               height={Math.max(0.5, b.h)}
               rx={Math.min(1.5, bw / 2)}
-              fill={b.spike ? "var(--lime)" : "rgb(255 255 255 / 0.5)"}
-              opacity={b.spike ? (idx == null || idx === i ? 0.95 : 0.6) : idx == null || idx === i ? 0.45 : 0.25}
+              fill={b.spike ? "var(--amber)" : "var(--line-strong)"}
+              opacity={idx == null || idx === i ? 1 : 0.45}
             />
           ))}
-          {idx != null && <line x1={cx} x2={cx} y1={0} y2={H} stroke="rgb(255 255 255 / 0.45)" strokeWidth={0.75} />}
-          <circle cx={cx} cy={cy} r={9} fill="var(--lime)" opacity={0.18} />
-          <circle cx={cx} cy={cy} r={4} fill="var(--lime)" stroke="var(--hero)" strokeWidth={2} />
+          {idx != null && <line x1={cx} x2={cx} y1={0} y2={H} stroke="var(--ink-3)" strokeWidth={0.75} />}
+                    <circle cx={cx} cy={cy} r={5} fill="var(--accent)" stroke="var(--card)" strokeWidth={4} paintOrder="stroke" />
         </svg>
       </div>
-      <p className="mt-2 flex items-center gap-2 px-5 text-[12px] font-semibold text-ink-2">
-        <span className="inline-block h-2.5 w-1.5 rounded-sm bg-lime" aria-hidden />
+      <p className="mt-2 flex items-center gap-2 px-4 text-meta text-ink-2">
+        <span className="inline-block h-2.5 w-1.5 rounded-sm bg-amber" aria-hidden />
         Volume at least {volMultiple}× its 20-day average
       </p>
     </div>

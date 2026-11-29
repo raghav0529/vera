@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useSnapshot } from "@/lib/snapshot";
 import { useHydrated, useLocalStore } from "@/lib/local-store";
 import { recentResearchStore } from "@/lib/prefs";
 import { normaliseSymbol } from "@/lib/format";
-import { Orb } from "../motion";
 import { GLOSSARY, Term } from "../Term";
 import { StatusChip } from "./Report";
-import { Monogram, PageHeader, rise, SectionLabel } from "../ui";
+import { Monogram, PageHeader, SectionLabel } from "../ui";
 
 const SUGGESTED = [
   { symbol: "TATAPOWER", name: "Tata Power" },
@@ -41,65 +40,67 @@ export function ResearchHome({ note }: { note?: string } = {}) {
     router.push(`/research/${encodeURIComponent(s)}`);
   }
 
+  const message = err ?? (invalid ? "That link wasn’t a valid stock symbol. Try one below." : null);
+
   return (
     <>
-      <PageHeader eyebrow="Research" />
+      <PageHeader title="Research">
+        <p className="measure mt-2 text-body text-ink-2">
+          Did management do what they said? VERA reads a company’s last four <Term k="earningsCall">earnings calls</Term> and its reported results, and checks each promise against what was
+          delivered, with a quote for every verdict.
+        </p>
+      </PageHeader>
 
-      <div className="px-4 pt-3">
-        <section className="hero rise px-5 pb-5 pt-6" style={rise(0)} aria-label="Ask VERA">
-          <Orb size={44} />
-          <h1 className="mt-4 text-[28px] font-extrabold leading-[1.1]">Did they do what they said?</h1>
-          <p className="measure mt-2.5 text-[14.5px] leading-snug text-ink-2">
-            VERA reads a company’s last four <Term k="earningsCall">earnings calls</Term> and its reported quarterly results, and nothing else. It lists what management promised, then checks each
-            promise against what was delivered. Every verdict links to the line it came from.
-          </p>
+      <section className="sheet rise mx-4 mt-5 p-4" aria-label="Ask VERA">
+        <form onSubmit={go} role="search">
+          <label htmlFor="sym" className="block text-label font-medium text-ink">
+            NSE symbol
+          </label>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="sym"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value.toUpperCase());
+                setErr(null);
+              }}
+              placeholder="e.g. TATAPOWER"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              className="fig h-12 min-w-0 flex-1 rounded-lg border border-line-strong bg-card px-3 text-body text-ink"
+            />
+            <button type="submit" className="press btn btn-primary h-12 px-5" disabled={!q.trim()}>
+              Check
+            </button>
+          </div>
+          {message && (
+            <p role="status" className="inset mt-3 px-3 py-2.5 text-small text-ink">
+              {message}
+            </p>
+          )}
+        </form>
+      </section>
 
-          <form onSubmit={go} className="mt-5" role="search">
-            <label htmlFor="sym" className="sr-only">
-              NSE symbol
-            </label>
-            <div className="flex h-14 items-center gap-2 rounded-full bg-white/[0.09] pl-4 pr-1.5 ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-lime">
-              <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
-              <input
-                id="sym"
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value.toUpperCase());
-                  setErr(null);
-                }}
-                placeholder="Any NSE symbol"
-                autoCapitalize="characters"
-                autoCorrect="off"
-                autoComplete="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                className="fig h-full min-w-0 flex-1 bg-transparent text-[17px] font-extrabold text-ink outline-none placeholder:text-[14.5px] placeholder:font-semibold placeholder:text-ink-2/80"
-              />
-              <button type="submit" className="press btn btn-lime h-11 px-5 disabled:bg-white/10 disabled:text-on-hero-2" disabled={!q.trim()}>
-                Check
-              </button>
-            </div>
-            {err && <p className="mt-2 text-[13px] font-bold text-loss">{err}</p>}
-            {!err && invalid && <p className="mt-2 text-[13px] font-bold text-loss">That link wasn’t a valid stock symbol. Try one below.</p>}
-          </form>
-
-          <p className="mt-5 text-[12.5px] font-bold text-ink-2">Ready to read now</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {SUGGESTED.map((s) => (
-              <li key={s.symbol}>
-                <Link
-                  href={`/research/${s.symbol}`}
-                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-white/[0.08] pl-1.5 pr-3.5 text-[13.5px] font-bold text-ink ring-1 ring-white/10 hover:bg-white/[0.14]"
-                  aria-label={`${s.name} (${s.symbol})`}
-                >
-                  <Monogram symbol={s.symbol} size={32} />
-                  {s.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <section aria-label="Ready to read now">
+        <SectionLabel>Ready to read now</SectionLabel>
+        <ul className="sheet rows mx-4">
+          {SUGGESTED.map((s) => (
+            <li key={s.symbol}>
+              <Link href={`/research/${s.symbol}`} className="press flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-card-2">
+                <Monogram symbol={s.symbol} size={32} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-small font-semibold text-ink">{s.name}</span>
+                  <span className="fig block text-meta text-ink-3">{s.symbol}</span>
+                </span>
+                <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {recent.length > 0 && (
         <>
@@ -117,17 +118,17 @@ export function ResearchHome({ note }: { note?: string } = {}) {
 
       <section aria-label="How to read the result">
         <SectionLabel>How to read the result</SectionLabel>
-        <dl className="card mx-4 divide-y divide-line">
-          <div className="px-4 py-3.5">
-            <dt className="text-[14px] font-extrabold">Credibility score</dt>
-            <dd className="mt-1 text-[14px] leading-snug text-ink-2">{GLOSSARY.credibility.body}</dd>
+        <dl className="sheet rows mx-4">
+          <div className="px-4 py-3">
+            <dt className="text-small font-semibold text-ink">Credibility score</dt>
+            <dd className="measure mt-1 text-small text-ink-2">{GLOSSARY.credibility.body}</dd>
           </div>
           {(["delivered", "partial", "missed", "pending", "unverifiable"] as const).map((o) => (
-            <div key={o} className="flex gap-3 px-4 py-3.5">
-              <dt className="w-[104px] shrink-0">
+            <div key={o} className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-3 px-4 py-3">
+              <dt>
                 <StatusChip outcome={o} />
               </dt>
-              <dd className="text-[14px] leading-snug text-ink-2">{GLOSSARY[o].body}</dd>
+              <dd className="text-small text-ink-2">{GLOSSARY[o].body}</dd>
             </div>
           ))}
         </dl>
@@ -137,16 +138,13 @@ export function ResearchHome({ note }: { note?: string } = {}) {
   );
 }
 
-/** Tickers as tappable chips. */
+/** Tickers as tappable outline buttons. */
 function Chips({ symbols }: { symbols: string[] }) {
   return (
     <ul className="flex flex-wrap gap-2 px-4">
       {symbols.map((s) => (
         <li key={s}>
-          <Link
-            href={`/research/${encodeURIComponent(s)}`}
-            className="press fig inline-flex h-11 items-center rounded-full bg-card px-4 text-[13.5px] font-extrabold text-ink shadow-[var(--shadow-card)] hover:text-gain"
-          >
+          <Link href={`/research/${encodeURIComponent(s)}`} className="press btn btn-line fig min-h-11 text-label font-medium">
             {s}
           </Link>
         </li>

@@ -41,7 +41,7 @@ export function ResultsHeadline({ cur, ly, yoyPat, yoyRev, className }: { cur: Q
   const turnedProfit = yoyPat == null && cur.pat != null && cur.pat > 0 && ly?.pat != null && ly.pat < 0;
   const turnedLoss = cur.pat != null && cur.pat < 0 && ly?.pat != null && ly.pat >= 0;
   return (
-    <p className={clsx("text-[15.5px] font-bold leading-snug text-ink", className)}>
+    <p className={clsx("text-title font-semibold text-ink", className)}>
       {turnedProfit ? (
         <>Back in profit after a loss a year ago</>
       ) : turnedLoss ? (
@@ -84,7 +84,7 @@ export function ResultsMini({ results, quarter }: { results: ResultsBlock; quart
   return (
     <div className="inset mt-3 px-3.5 pb-1 pt-3">
       <ResultsHeadline cur={cur} ly={ly} yoyPat={yoy("pat")} yoyRev={yoy("revenue")} />
-      <p className="mt-1 text-[12.5px] font-semibold text-ink-2">
+      <p className="mt-1 text-label text-ink-2">
         <span className="fig">{fiscalQuarter(cur.quarter)}</span>, <Term k="consolidated">{cur.basis.toLowerCase()}</Term>
         {stale && <span className="text-amber">, latest parsed</span>}
       </p>
@@ -92,25 +92,25 @@ export function ResultsMini({ results, quarter }: { results: ResultsBlock; quart
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="press -mx-1 mt-1 flex h-11 items-center gap-1.5 rounded-full px-1 text-[13px] font-bold text-ink"
+        className="press -mx-1 mt-1 flex h-11 items-center gap-1.5 rounded-lg px-1 text-label font-semibold text-ink"
       >
         {open ? "Hide the numbers" : "Show the numbers"}
         <ChevronDown size={16} className={clsx("transition-transform duration-300", open && "rotate-180")} aria-hidden />
       </button>
       <Expand open={open}>
-        <table className="w-full text-[14px]">
+        <table className="w-full text-small">
           <thead>
-            <tr className="text-[11.5px] leading-tight text-ink-2">
-              <th className="pb-1.5 text-left align-bottom font-semibold" scope="col">
+            <tr className="text-meta leading-tight text-ink-3">
+              <th className="pb-1.5 text-left align-bottom font-medium" scope="col">
                 <Term k="crore">₹ crore</Term>
               </th>
-              <th className="fig pb-1.5 text-right align-bottom font-semibold" scope="col">
+              <th className="fig pb-1.5 text-right align-bottom font-medium" scope="col">
                 {fiscalQuarter(cur.quarter)}
               </th>
-              <th className="pb-1.5 text-right align-bottom font-semibold" scope="col">
+              <th className="pb-1.5 text-right align-bottom font-medium" scope="col">
                 <Term k="qoq">vs last quarter</Term>
               </th>
-              <th className="pb-1.5 text-right align-bottom font-semibold" scope="col">
+              <th className="pb-1.5 text-right align-bottom font-medium" scope="col">
                 <Term k="yoy">vs last year</Term>
               </th>
             </tr>
@@ -121,18 +121,18 @@ export function ResultsMini({ results, quarter }: { results: ResultsBlock; quart
               const lenderNA = key === "ebitda" && v == null && cur.is_bank;
               return (
                 <tr key={key} className="border-t border-line">
-                  <th scope="row" className="py-[7px] text-left text-[13px] font-semibold text-ink-2">
+                  <th scope="row" className="py-2 text-left text-label font-normal text-ink">
                     <Term k={term}>{label}</Term>
                   </th>
                   {lenderNA ? (
-                    <td colSpan={3} className="py-[7px] text-right text-[12.5px] text-ink-2">
+                    <td colSpan={3} className="py-2 text-right text-label text-ink-2">
                       n/a for lenders
                     </td>
                   ) : (
                     <>
-                      <td className="fig py-[7px] text-right font-bold">{fmtCr(v, { unit: false })}</td>
-                      <td className={clsx("fig py-[7px] text-right font-semibold", toneClass(qoq(key)))}>{fmtPct(qoq(key))}</td>
-                      <td className={clsx("fig py-[7px] text-right font-bold", toneClass(yoy(key)))}>{fmtPct(yoy(key))}</td>
+                      <td className="fig py-2 text-right font-semibold">{fmtCr(v, { unit: false })}</td>
+                      <td className={clsx("fig py-2 text-right", toneClass(qoq(key)))}>{fmtPct(qoq(key))}</td>
+                      <td className={clsx("fig py-2 text-right font-medium", toneClass(yoy(key)))}>{fmtPct(yoy(key))}</td>
                     </>
                   )}
                 </tr>
@@ -151,7 +151,7 @@ export function ResultsMini({ results, quarter }: { results: ResultsBlock; quart
               Profit <Term k="margin">margin</Term> <span className="fig text-ink">{margin("pat")!.toFixed(1)}%</span>
             </span>
           )}
-          <ExtLink href={cur.source} className="ml-auto h-11 text-[12.5px]">
+          <ExtLink href={cur.source} className="ml-auto min-h-11 text-label">
             Source
           </ExtLink>
         </div>
@@ -191,31 +191,31 @@ export function ResultsTable({ quarters }: { quarters: Quarter[] }) {
     <div>
       {q0 && <ResultsHeadline cur={q0} ly={ly} yoyPat={pct(q0.pat, ly?.pat)} yoyRev={pct(q0.revenue, ly?.revenue)} className="px-4 pb-1 pt-2" />}
       {q0 && ly && (
-        <p className="px-4 pb-1 text-[12.5px] font-semibold text-ink-2">
+        <p className="px-4 pb-2 text-label text-ink-2">
           {shortQuarter(q0.quarter)} against {shortQuarter(ly.quarter)}, <Term k="consolidated">{q0.basis.toLowerCase()}</Term>
         </p>
       )}
-      <div className="no-scrollbar overflow-x-auto px-2">
-        <table className="w-full min-w-[330px] border-separate border-spacing-0 text-[14px]">
+      <div className="no-scrollbar overflow-x-auto">
+        <table className="w-full border-separate border-spacing-0 text-label">
           <thead>
-            <tr className="text-[12px] text-ink-2">
-              <th className="py-2 pl-2 text-left font-semibold" scope="col">
+            <tr className="text-meta text-ink-3">
+              <th className="border-b border-line py-0 pl-4 text-left align-middle font-medium" scope="col">
                 <Term k="crore">₹ crore</Term>
               </th>
               {qs.map((q, i) => (
-                <th key={q.quarter} scope="col" className={clsx("fig px-1.5 py-2 text-right font-semibold", i === last && clsx(latestCell, "rounded-t-xl text-ink"))}>
+                <th key={q.quarter} scope="col" className={clsx("fig border-b border-line p-0 text-right align-middle font-medium", i === last && latestCell, i === last && "text-ink-2", i === last && "pr-1")}>
                   {safeHref(q.source) ? (
                     <a
                       href={safeHref(q.source)!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="-my-[14px] inline-block py-[14px] underline decoration-line decoration-2 underline-offset-[4px] hover:decoration-current"
+                      className="inline-flex min-h-11 items-center whitespace-nowrap px-1 underline decoration-line-strong underline-offset-4 hover:decoration-current"
                       title={`${q.basis} source filing`}
                     >
                       {shortQuarter(q.quarter)}
                     </a>
                   ) : (
-                    shortQuarter(q.quarter)
+                    <span className="inline-flex min-h-11 items-center whitespace-nowrap px-1">{shortQuarter(q.quarter)}</span>
                   )}
                 </th>
               ))}
@@ -227,24 +227,24 @@ export function ResultsTable({ quarters }: { quarters: Quarter[] }) {
                 <th
                   scope="row"
                   className={clsx(
-                    "pl-2 text-left",
-                    r.sub ? "pb-2 text-[12px] font-medium text-ink-2" : "pt-2 text-[13px] font-semibold text-ink-2",
+                    "pl-4 pr-1 text-left font-normal",
+                    r.sub ? "pb-2 text-meta text-ink-2" : "pt-2 text-label text-ink",
                     !r.sub && ri > 0 && "border-t border-line",
                   )}
                 >
                   <Term k={r.label.k}>{r.label.t}</Term>
-                  {r.label.s && <span className="block text-[11px] font-medium leading-tight">{r.label.s}</span>}
+                  {r.label.s && <span className="block text-meta leading-tight text-ink-2">{r.label.s}</span>}
                 </th>
                 {qs.map((q, i) => (
                   <td
                     key={q.quarter}
                     className={clsx(
                       "fig px-1.5 text-right",
-                      r.sub ? "pb-2 text-[12px] font-medium text-ink-2" : "pt-2 font-semibold",
+                      r.sub ? "pb-2 text-meta text-ink-2" : "pt-2 text-label font-medium text-ink",
                       !r.sub && ri > 0 && "border-t border-line",
                       i === last && latestCell,
-                      i === last && !r.sub && "font-extrabold",
-                      i === last && ri === rows.length - 1 && "rounded-b-xl",
+                      i === last && "pr-2.5",
+                      i === last && !r.sub && "font-semibold",
                     )}
                   >
                     {r.get(q)}
@@ -256,15 +256,15 @@ export function ResultsTable({ quarters }: { quarters: Quarter[] }) {
         </table>
       </div>
       {q0 && ly && (
-        <p className="border-t border-line px-4 pb-3.5 pt-3 text-[12.5px] leading-relaxed text-ink-2">
+        <p className="border-t border-line px-4 pb-3.5 pt-3 text-label leading-relaxed text-ink-2">
           <Term k="yoy">Against a year earlier</Term>: revenue{" "}
-          <span className={clsx("fig font-bold", toneClass(pct(q0.revenue, ly.revenue)))}>{fmtPct(pct(q0.revenue, ly.revenue))}</span>
+          <span className={clsx("fig font-semibold", toneClass(pct(q0.revenue, ly.revenue)))}>{fmtPct(pct(q0.revenue, ly.revenue))}</span>
           {q0.ebitda != null && ly.ebitda != null && (
             <>
-              , EBITDA <span className={clsx("fig font-bold", toneClass(pct(q0.ebitda, ly.ebitda)))}>{fmtPct(pct(q0.ebitda, ly.ebitda))}</span>
+              , EBITDA <span className={clsx("fig font-semibold", toneClass(pct(q0.ebitda, ly.ebitda)))}>{fmtPct(pct(q0.ebitda, ly.ebitda))}</span>
             </>
           )}
-          , profit <span className={clsx("fig font-bold", toneClass(pct(q0.pat, ly.pat)))}>{fmtPct(pct(q0.pat, ly.pat))}</span>. Tap a quarter for its
+          , profit <span className={clsx("fig font-semibold", toneClass(pct(q0.pat, ly.pat)))}>{fmtPct(pct(q0.pat, ly.pat))}</span>. Tap a quarter for its
           source filing.
         </p>
       )}

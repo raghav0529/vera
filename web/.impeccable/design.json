@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T09:54:51Z",
+  "title": "Design System: VERA",
+  "extensions": {
+    "colorMeta": {
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Ink Blue",
+        "canonical": "#1f3f99",
+        "tonalRamp": [
+          "#0c183a",
+          "#122559",
+          "#183177",
+          "#1f3f99",
+          "#576fb2",
+          "#8f9fcc",
+          "#c7cfe6",
+          "#e9ecf5"
+        ],
+        "dark": "#a9bff7"
+      },
+      "ink-blue-wash": {
+        "role": "primary",
+        "displayName": "Ink Blue Wash",
+        "canonical": "#e9eef9",
+        "tonalRamp": [
+          "#595a5f",
+          "#878a90",
+          "#b6bac2",
+          "#e9eef9",
+          "#eef2fa",
+          "#f4f6fc",
+          "#fafbfe",
+          "#fdfdfe"
+        ],
+        "dark": "#1f2840"
+      },
+      "ink-blue-line": {
+        "role": "primary",
+        "displayName": "Ink Blue Line",
+        "canonical": "#c5d1ee",
+        "tonalRamp": [
+          "#4b4f5a",
+          "#72798a",
+          "#9aa3ba",
+          "#c5d1ee",
+          "#d4dcf2",
+          "#e2e8f6",
+          "#f0f4fb",
+          "#f9fafd"
+        ],
+        "dark": "#34426b"
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Warm Desk",
+        "canonical": "#f2f1ee",
+        "tonalRamp": [
+          "#5c5c5a",
+          "#8c8c8a",
+          "#bdbcba",
+          "#f2f1ee",
+          "#f5f4f2",
+          "#f8f8f6",
+          "#fcfcfb",
+          "#fefefd"
+        ],
+        "dark": "#121416"
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "White Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#616161",
+          "#949494",
+          "#c7c7c7",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ],
+        "dark": "#1a1d20"
+      },
+      "sheet-inset": {
+        "role": "neutral",
+        "displayName": "Paper Inset",
+        "canonical": "#f6f5f2",
+        "tonalRamp": [
+          "#5d5d5c",
+          "#8f8e8c",
+          "#c0bfbd",
+          "#f6f5f2",
+          "#f8f8f5",
+          "#fafaf8",
+          "#fdfcfc",
+          "#fefefe"
+        ],
+        "dark": "#212428"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e2dd",
+        "tonalRamp": [
+          "#575654",
+          "#848380",
+          "#b2b0ac",
+          "#e4e2dd",
+          "#ebe9e6",
+          "#f2f0ee",
+          "#f8f8f6",
+          "#fcfcfc"
+        ],
+        "dark": "#2d3136"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#cdcac3",
+        "tonalRamp": [
+          "#4e4d4a",
+          "#777571",
+          "#a09e98",
+          "#cdcac3",
+          "#dad7d2",
+          "#e6e4e1",
+          "#f2f2f0",
+          "#fafaf9"
+        ],
+        "dark": "#41464d"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#1a1d21",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#0f1113",
+          "#14171a",
+          "#1a1d21",
+          "#535658",
+          "#8c8e90",
+          "#c6c6c8",
+          "#e8e8e9"
+        ],
+        "dark": "#eceef0"
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#545a61",
+        "tonalRamp": [
+          "#202225",
+          "#313438",
+          "#42464c",
+          "#545a61",
+          "#7f8388",
+          "#aaacb0",
+          "#d4d6d8",
+          "#eeeeef"
+        ],
+        "dark": "#a9aeb5"
+      },
+      "ink-meta": {
+        "role": "neutral",
+        "displayName": "Meta Grey",
+        "canonical": "#6b7077",
+        "tonalRamp": [
+          "#292b2d",
+          "#3e4145",
+          "#53575d",
+          "#6b7077",
+          "#909499",
+          "#b5b8bb",
+          "#dadbdd",
+          "#f0f1f1"
+        ],
+        "dark": "#8d9299"
+      },
+      "gain": {
+        "role": "signal",
+        "displayName": "Gain Green",
+        "canonical": "#12703f",
+        "tonalRamp": [
+          "#072b18",
+          "#0a4125",
+          "#0e5731",
+          "#12703f",
+          "#4d946f",
+          "#88b89f",
+          "#c4dbcf",
+          "#e7f1ec"
+        ],
+        "dark": "#63c98f"
+      },
+      "gain-wash": {
+        "role": "signal",
+        "displayName": "Gain Wash",
+        "canonical": "#e3f2e8",
+        "tonalRamp": [
+          "#565c58",
+          "#848c87",
+          "#b1bdb5",
+          "#e3f2e8",
+          "#eaf5ee",
+          "#f1f8f4",
+          "#f8fcf9",
+          "#fcfefd"
+        ],
+        "dark": "#15291e"
+      },
+      "loss": {
+        "role": "signal",
+        "displayName": "Loss Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#440e0b",
+          "#681611",
+          "#8c1e17",
+          "#b3261e",
+          "#c65c56",
+          "#d9928e",
+          "#ecc9c7",
+          "#f7e9e8"
+        ],
+        "dark": "#ff8f84"
+      },
+      "loss-wash": {
+        "role": "signal",
+        "displayName": "Loss Wash",
+        "canonical": "#fbe9e6",
+        "tonalRamp": [
+          "#5f5957",
+          "#928785",
+          "#c4b6b3",
+          "#fbe9e6",
+          "#fceeec",
+          "#fdf4f2",
+          "#fefaf9",
+          "#fffdfc"
+        ],
+        "dark": "#36191a"
+      },
+      "amber": {
+        "role": "signal",
+        "displayName": "Amber",
+        "canonical": "#8a5300",
+        "tonalRamp": [
+          "#342000",
+          "#503000",
+          "#6c4100",
+          "#8a5300",
+          "#a77e40",
+          "#c4a980",
+          "#e2d4bf",
+          "#f3eee6"
+        ],
+        "dark": "#e6b155"
+      },
+      "amber-wash": {
+        "role": "signal",
+        "displayName": "Amber Wash",
+        "canonical": "#f8eed9",
+        "tonalRamp": [
+          "#5e5a52",
+          "#908a7e",
+          "#c1baa9",
+          "#f8eed9",
+          "#faf2e2",
+          "#fcf6ec",
+          "#fdfbf6",
+          "#fefdfb"
+        ],
+        "dark": "#33270f"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one figure per screen."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "A secondary figure."
+      },
+      "h1": {
+        "displayName": "Screen title",
+        "purpose": "Screen h1 with the as-of line beneath."
+      },
+      "headline": {
+        "displayName": "Section head",
+        "purpose": "Sentence-case h2."
+      },
+      "title": {
+        "displayName": "Row title",
+        "purpose": "Filing and card titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running copy and the plain-language lead sentence."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Summaries, buttons, controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, timestamps, Said/Did keys."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Chip and tab labels; smallest size."
+      },
+      "said": {
+        "displayName": "Quotation",
+        "purpose": "Management's verbatim words only (Source Serif 4)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "segment-cell",
+        "value": "0 0 0 1px var(--line), 0 1px 2px rgb(26 29 33 / 0.08)",
+        "purpose": "Raised white cell of the segmented control."
+      },
+      {
+        "name": "bottom-sheet",
+        "value": "0 -8px 32px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "The modal bottom sheet over a 40% scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Indicators (220ms), sheet entrance (260ms), expansion (240ms), settle-back (300ms)."
+      },
+      {
+        "name": "press",
+        "value": "transform 100ms ease-out; scale(0.97) on :active",
+        "purpose": "Instant press feedback on every tappable."
+      },
+      {
+        "name": "screen-enter",
+        "value": "opacity 160ms ease-out, no stagger",
+        "purpose": "One quick fade on screen entry."
+      },
+      {
+        "name": "sheet-drag",
+        "value": "1:1 from grab point; velocity projection (rate 0.998); upward rubber-band; dismiss past 50% of height at 140-320ms",
+        "purpose": "Bottom sheet gesture."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "sheet cross-fades 160ms; press scale, indicator slides and expansion disabled",
+        "purpose": "prefers-reduced-motion equivalent."
+      },
+      {
+        "name": "status-pulse",
+        "value": "opacity 1.4s ease-in-out infinite",
+        "purpose": "VERA's mark core while it reads live; skeleton and active step."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "column",
+        "value": "460px max, centred (phone)"
+      },
+      {
+        "name": "column-wide",
+        "value": "640px from 768px up"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one blue action on a row: Tick off, Show the last 7 days.",
+      "html": "<button class=\"ds-btn-primary\">Tick off</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 16px;border:0;border-radius:8px;background:var(--accent, #1f3f99);color:var(--accent-ink, #fff);font:600 .875rem/1.2 var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:transform 100ms ease-out,background-color 150ms ease}.ds-btn-primary:hover{background:color-mix(in oklab,var(--accent, #1f3f99) 88%,var(--ink, #1a1d21))}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid var(--focus, #1f3f99);outline-offset:2px}"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Default secondary action: Filing, Promises, Rebuild.",
+      "html": "<button class=\"ds-btn-line\">Promises</button>",
+      "css": ".ds-btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:1px solid var(--line-strong, #cdcac3);border-radius:8px;background:var(--card, #fff);color:var(--ink, #1a1d21);font:600 .875rem/1.2 var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:transform 100ms ease-out,border-color 150ms ease}.ds-btn-line:hover{border-color:var(--ink-3, #6b7077)}.ds-btn-line:active{transform:scale(.97)}.ds-btn-line:focus-visible{outline:2px solid var(--focus, #1f3f99);outline-offset:2px}"
+    },
+    {
+      "name": "Verdict Chips",
+      "kind": "chip",
+      "refersTo": "chip-gain",
+      "description": "Kept, Short, Missed, Pending and No evidence; the word carries the meaning, color and icon reinforce it.",
+      "html": "<span class=\"ds-chip ds-gain\">&#10003; Kept</span> <span class=\"ds-chip ds-amber\">&minus; Short</span> <span class=\"ds-chip ds-loss\">&times; Missed</span> <span class=\"ds-chip ds-dashed\">No evidence</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:.3rem;min-height:24px;padding:2px 8px;border-radius:4px;background:var(--card-2, #f6f5f2);color:var(--ink-2, #545a61);font:500 .75rem/1.2 var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;letter-spacing:.012em;white-space:nowrap}.ds-gain{background:var(--gain-soft, #e3f2e8);color:var(--gain, #12703f);border:1px solid color-mix(in oklab,currentColor 30%,transparent)}.ds-amber{background:var(--amber-soft, #f8eed9);color:var(--amber, #8a5300);border:1px solid color-mix(in oklab,currentColor 30%,transparent)}.ds-loss{background:var(--loss-soft, #fbe9e6);color:var(--loss, #b3261e);border:1px solid color-mix(in oklab,currentColor 30%,transparent)}.ds-dashed{background:transparent;border:1px dashed currentColor}"
+    },
+    {
+      "name": "Filing Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "A flat white sheet of hairline rows: ticker, chips, title, an inset 'Why it matters'.",
+      "html": "<div class=\"ds-sheet\"><article class=\"ds-row\"><div class=\"ds-top\"><span class=\"ds-mono\">HA</span><span><b>HAL</b><br><span class=\"ds-sub\">Hindustan Aeronautics</span></span><span class=\"ds-age\">2d ago</span></div><div class=\"ds-tags\"><span class=\"ds-tag ds-crit\">&bull; Needs attention</span><span class=\"ds-tag\">Results</span></div><h3>Q2 results: profit up 16% on last year</h3><div class=\"ds-inset\"><b>Why it matters</b> Order book supports the guided margin.</div></article><article class=\"ds-row\"><h3>Next filing row</h3></article></div>",
+      "css": ".ds-sheet{background:var(--card, #fff);border:1px solid var(--line, #e4e2dd);border-radius:10px;font-family:var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;color:var(--ink, #1a1d21)}.ds-row{padding:14px 16px}.ds-row+.ds-row{border-top:1px solid var(--line, #e4e2dd)}.ds-top{display:flex;align-items:center;gap:12px;font-size:.875rem}.ds-sub{font-size:.8125rem;color:var(--ink-2, #545a61)}.ds-age{margin-left:auto;font-size:.8125rem;color:var(--ink-3, #6b7077)}.ds-mono{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:6px;background:var(--card-2, #f6f5f2);box-shadow:inset 0 0 0 1px var(--line, #e4e2dd);font-weight:600;font-size:.6875rem;color:var(--ink-2, #545a61)}.ds-tags{display:flex;gap:6px;margin-top:10px}.ds-tag{padding:2px 8px;border-radius:4px;background:var(--card-2, #f6f5f2);color:var(--ink-2, #545a61);font:500 .75rem/1.2 var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif}.ds-crit{background:var(--loss-soft, #fbe9e6);color:var(--loss, #b3261e)}.ds-row h3{margin:8px 0 0;font-size:1.0625rem;line-height:1.35;font-weight:600;letter-spacing:-.004em}.ds-inset{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--card-2, #f6f5f2);font-size:.875rem}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-track",
+      "description": "Recessed track with one raised white cell; the window selector.",
+      "html": "<div class=\"ds-seg\"><span class=\"ds-ind\"></span><button>24h</button><button class=\"ds-on\">3d</button><button>7d</button><button>30d</button></div>",
+      "css": ".ds-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:9px;background:var(--card-2, #f6f5f2);border:1px solid var(--line, #e4e2dd);font-family:var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif}.ds-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);transform:translateX(100%);border-radius:6px;background:var(--seg-on, #fff);box-shadow:0 0 0 1px var(--line, #e4e2dd),0 1px 2px rgb(26 29 33/.08);transition:transform 220ms cubic-bezier(.2,.8,.2,1)}.ds-seg button{position:relative;z-index:1;min-height:44px;border:0;background:none;border-radius:6px;font:500 .875rem var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;color:var(--ink-2, #545a61);cursor:pointer;font-variant-numeric:tabular-nums}.ds-seg .ds-on{color:var(--ink, #1a1d21);font-weight:600}.ds-seg button:focus-visible{outline:2px solid var(--focus, #1f3f99);outline-offset:2px}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Docked, blurred, four equal tabs; the current tab is ink blue with a 2px rule on its top edge.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"ds-rule\"></span><a class=\"ds-on\" href=\"#\">Brief</a><a href=\"#\">Alerts</a><a href=\"#\">Portfolio</a><a href=\"#\">Research</a></nav>",
+      "css": ".ds-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:60px;background:color-mix(in oklab,var(--card, #fff) 92%,transparent);backdrop-filter:blur(20px);border-top:1px solid color-mix(in oklab,var(--line-strong, #cdcac3) 70%,transparent);font-family:var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif}.ds-rule{position:absolute;top:-1px;left:0;width:25%;height:2px;background:var(--accent, #1f3f99);transition:transform 220ms cubic-bezier(.2,.8,.2,1)}.ds-tabs a{display:flex;align-items:center;justify-content:center;font:500 .75rem var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;color:var(--ink-2, #545a61);text-decoration:none}.ds-tabs a:hover{color:var(--ink, #1a1d21)}.ds-tabs .ds-on{color:var(--accent, #1f3f99)}.ds-tabs a:focus-visible{outline:2px solid var(--focus, #1f3f99);outline-offset:-2px}@media (prefers-reduced-transparency:reduce){.ds-tabs{background:var(--card, #fff);backdrop-filter:none}}"
+    },
+    {
+      "name": "Receipt",
+      "kind": "custom",
+      "refersTo": "quote",
+      "description": "Signature: management's verbatim words in the serif, then a citation chip linking to the source page.",
+      "html": "<figure class=\"ds-receipt\"><blockquote>&ldquo;We will double capacity by the end of FY27.&rdquo;</blockquote><figcaption><a class=\"ds-cite\" href=\"#\"><span class=\"ds-id\">T2</span><span>Q4 FY26 call</span><span>p. 5</span><span>&#8599;</span></a></figcaption></figure>",
+      "css": ".ds-receipt{margin:0;padding:12px;border-radius:6px;background:var(--card-2, #f6f5f2);color:var(--ink, #1a1d21)}.ds-receipt blockquote{margin:0;max-width:34em;font:400 1.0625rem/1.55 var(--font-quote, 'Source Serif 4'), ui-serif, Georgia, serif}.ds-receipt figcaption{margin-top:6px}.ds-cite{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px 4px 4px;border:1px solid var(--line-strong, #cdcac3);border-radius:4px;background:var(--card, #fff);color:var(--ink-2, #545a61);font:500 .8125rem var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif;text-decoration:none}.ds-cite:hover{color:var(--ink, #1a1d21)}.ds-cite:active{transform:scale(.97)}.ds-id{padding:2px 6px;border-radius:3px;background:var(--card-2, #f6f5f2);color:var(--ink, #1a1d21);font-weight:600;font-size:.75rem}.ds-cite:focus-visible{outline:2px solid var(--focus, #1f3f99);outline-offset:2px}"
+    },
+    {
+      "name": "Summary Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "The one display figure per screen with its progress segments; flat, no accent fill.",
+      "html": "<section class=\"ds-sum\"><h2><span class=\"ds-fig\">3</span> filings need you</h2><p>Eight filings in the last 7 days, from six of your eighteen companies.</p><div class=\"ds-prog\"><span class=\"ds-bars\"><i class=\"ds-done\"></i><i></i><i></i></span><span class=\"ds-cnt\"><b>1</b> of <b>3</b> ticked off</span></div></section>",
+      "css": ".ds-sum{padding:16px;border:1px solid var(--line, #e4e2dd);border-radius:10px;background:var(--card, #fff);color:var(--ink, #1a1d21);font-family:var(--font-plex, 'IBM Plex Sans'), ui-sans-serif, system-ui, sans-serif}.ds-sum h2{margin:0;display:flex;align-items:baseline;gap:12px;font-size:1.0625rem;font-weight:600}.ds-fig{font-size:2.75rem;line-height:1;font-weight:600;letter-spacing:-.022em;font-variant-numeric:tabular-nums lining-nums}.ds-sum p{margin:8px 0 0;max-width:34em;font-size:.875rem;color:var(--ink-2, #545a61)}.ds-prog{display:flex;align-items:center;gap:12px;margin-top:12px}.ds-bars{display:flex;flex:1;gap:4px}.ds-bars i{flex:1;height:6px;border-radius:999px;background:var(--line, #e4e2dd)}.ds-bars .ds-done{background:var(--accent, #1f3f99)}.ds-cnt{font-size:.8125rem;color:var(--ink-2, #545a61);font-variant-numeric:tabular-nums}.ds-cnt b{font-weight:400;color:var(--ink, #1a1d21)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Research Desk",
+    "overview": "VERA is a research desk, not a banking app. The page is a warm grey desk (#f2f1ee); the work lies on it as flat white sheets with one hairline border and 10px corners. Hierarchy comes from type, rules and alignment, never from floating, glowing or dark promotional cards. A filing list is rows inside one sheet, divided by hairlines; it is not a stack of separate cards.\n\nThe voice is calm, exact and plain. Graphite ink carries the text, and a single ink blue marks what you can act on and where you are. Green, red and amber are signal colors and appear only on numbers and verdicts. Two voices are kept visually apart: everything VERA says is in IBM Plex Sans, and management's verbatim words are in Source Serif 4.\n\nMotion is state, not choreography. Presses answer instantly, indicators slide, sheets follow the finger, and stored data never counts up or staggers in. The app is read on a phone in short sessions, in light or dark, at text sizes up to 150%.",
+    "keyCharacteristics": [
+      "Flat white sheets on a warm grey desk, one hairline each, no resting shadow.",
+      "Lists are hairline-ruled rows inside a single sheet.",
+      "One ink-blue accent for actions, links and the current tab; nothing else is blue.",
+      "Signal colors (gain, loss, amber) only on numbers, verdict chips and the one critical dot.",
+      "Tabular Plex figures everywhere; one display figure per screen.",
+      "Serif reserved for verbatim quotations.",
+      "All type in rem; every target 44px; layouts hold at 125-150% text size."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Ink blue means \"you can act here\" or \"you are here\". It never decorates a surface, an icon tile or a heading.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Is A Number Rule",
+        "body": "Green, red and amber attach to a figure or a verdict word, never to a card, a border or a background of a sheet. A verdict is always legible as a word; color and icon only reinforce it.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Tint Rule",
+        "body": "Surfaces carry no accent tint and no per-company color. Every monogram is one neutral tile, because a varying tint would imply a meaning it does not carry.",
+        "section": "colors"
+      },
+      {
+        "name": "The Size-Specific Tracking Rule",
+        "body": "Tracking tightens as type grows (-0.022em at display, -0.016em at figure and h1, -0.01em at headline, -0.004em at title, 0 at body) and opens slightly at the smallest size (+0.012em at meta). A single tracking value does not apply to every size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rem Rule",
+        "body": "All type is set in rem through the named scale (text-meta to text-display), never in px, so the reader's text-size setting scales it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Is A Quotation Rule",
+        "body": "Source Serif 4 appears only on .said text: management's verbatim words. It never accents a headline word or sets VERA's own prose.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number, table and timestamp uses tabular lining numerals so columns and counters do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Reading copy is capped at 34em (about 70-75 Plex characters), because Plex figures are wide.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat At Rest Rule",
+        "body": "Sheets, chips, buttons and rows have no shadow. A shadow appears only on a control's raised cell and on the modal sheet.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Solid Fallback Rule",
+        "body": "Under prefers-reduced-transparency or prefers-contrast: more the tab bar is solid sheet color with no blur (and a stronger top border under increased contrast), and sheet borders step up to the strong hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build a screen from flat white sheets on the warm desk, with lists as hairline rows inside one sheet.",
+      "Do give each screen one display figure (2.75rem, tabular) and let type size and weight carry the rest of the hierarchy.",
+      "Do use Ink Blue (#1f3f99) only for actions, links, the current place and the focus ring.",
+      "Do put green, red and amber only on figures and verdict chips, and always include the verdict word.",
+      "Do set management's verbatim words in Source Serif 4 inside an inset, followed by a citation chip that links to the source page.",
+      "Do lead a block with a plain sentence and keep the exact figures visible or one tap away; put jargon behind a Term.",
+      "Do give every tappable a 44px target (an invisible hit area when the visible control is smaller) and the instant 0.97 press.",
+      "Do write honest empty states that say what is missing and what to do next.",
+      "Do keep every type size in rem from the named scale, and verify at 125-150% text size.",
+      "Do provide the solid fallback for the tab bar under reduced transparency and increased contrast, and a cross-fade for the sheet under reduced motion."
+    ],
+    "donts": [
+      "Don't use a dark promotional hero card, a glowing accent, floating pills or an accent-tinted surface.",
+      "Don't count up, stagger or otherwise animate stored data on arrival: a figure that is already known is shown, not performed. Motion answers a touch or marks a state change.",
+      "Don't draw a credibility donut, ring or any chart from fewer than three graded promises; show \"–\" and say why.",
+      "Don't tint company monograms or categories with varying colors; one neutral tile for all.",
+      "Don't use the serif for anything but verbatim quotations, or Plex for a quotation.",
+      "Don't use uppercase, tracked eyebrow labels or kickers; section heads are sentence case, and a meta line sits under the title, never above it.",
+      "Don't add resting shadows, gradients on surfaces, or glass other than the tab bar.",
+      "Don't use px for type, glyph or emoji icons, or color alone to carry a verdict.",
+      "Don't imply accounts, sign-in or holdings editing; the portfolio is a fixed demo set.",
+      "Don't nest a Term inside another button or link."
+    ]
+  }
+}

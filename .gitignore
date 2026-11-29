@@ -13,3 +13,6 @@ web/.cache/
 dist/
 *.tsbuildinfo
 private/
+
+# Playwright MCP screenshots and snapshots (local design QA)
+.playwright-mcp/

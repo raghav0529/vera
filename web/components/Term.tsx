@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useHydrated } from "@/lib/local-store";
 import { createPortal } from "react-dom";
 import { Sheet } from "./motion";
 
@@ -109,8 +110,7 @@ export type TermKey = keyof typeof GLOSSARY;
  */
 export function Term({ k, children, className }: { k: TermKey; children?: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
   const g = GLOSSARY[k];
   return (
     <>
@@ -130,9 +130,9 @@ export function Term({ k, children, className }: { k: TermKey; children?: ReactN
       {mounted &&
         createPortal(
           <Sheet open={open} onClose={() => setOpen(false)} label={g.title}>
-            <p className="text-[12.5px] font-bold text-ink-2">What it means</p>
-            <h2 className="mt-1 text-[21px] font-extrabold leading-snug">{g.title}</h2>
-            <p className="measure mt-2 pb-2 text-[16px] font-medium leading-[1.55] text-ink">{g.body}</p>
+            <p className="text-label text-ink-2">What it means</p>
+            <h2 className="mt-1 text-head font-semibold">{g.title}</h2>
+            <p className="measure mt-2 pb-2 text-body text-ink">{g.body}</p>
           </Sheet>,
           document.body,
         )}

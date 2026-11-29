@@ -3,7 +3,7 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { useState } from "react";
-import { ArrowUpRight, BellRing, ChartColumn, FileText, Sparkles } from "lucide-react";
+import { ArrowUpRight, BellRing, ChartColumn, FileSearch, FileText } from "lucide-react";
 import type { Company, Filing } from "@/lib/types";
 import { useSnapshot } from "@/lib/snapshot";
 import { useLocalStore } from "@/lib/local-store";
@@ -11,9 +11,8 @@ import { rulesStore } from "@/lib/prefs";
 import { CATEGORY_LABEL, fiscalQuarter, fmtDate, fmtMultiple, fmtPrice, fmtVolume, normaliseSymbol, relTime, safeHref } from "@/lib/format";
 import { PriceChart } from "../PriceChart";
 import { ResultsTable } from "../Results";
-import { CountUp } from "../motion";
 import { Term } from "../Term";
-import { ErrorBlock, LoadingBlock, Monogram, PageHeader, PctChip, rise, SampleBadge, SectionLabel } from "../ui";
+import { ErrorBlock, LoadingBlock, PageHeader, PctChip, rise, SampleBadge, SectionLabel } from "../ui";
 
 function safeDecode(s: string) {
   try {
@@ -42,9 +41,11 @@ export function CompanyView({ symbol: raw }: { symbol: string }) {
   if (!c) {
     return (
       <>
-        <PageHeader back={{ href: "/portfolio", label: "Portfolio" }} eyebrow="Not in your portfolio" title={<span className="fig">{symbol}</span>} />
-        <p className="measure px-4 pt-2 text-[15px] text-ink-2">VERA tracks filings and prices for your 18 holdings. You can still research any NSE company.</p>
-        <div className="px-4">
+        <PageHeader back={{ href: "/portfolio", label: "Portfolio" }} eyebrow="Not in the demo portfolio" title={<span className="fig">{symbol}</span>} />
+        <div className="space-y-3 px-4 pt-4">
+          <p className="sheet measure px-4 py-4 text-body text-ink-2">
+            <span className="fig font-semibold text-ink">{symbol}</span> isn’t one of the {snap.data.companies.length} holdings in the demo portfolio, so VERA has no prices or filings tracked for it. You can still research any NSE company.
+          </p>
           <ResearchCTA symbol={symbol} />
         </div>
       </>
@@ -55,48 +56,35 @@ export function CompanyView({ symbol: raw }: { symbol: string }) {
 
   return (
     <>
-      <PageHeader back={{ href: "/portfolio", label: "Portfolio" }} right={snap.sample ? <SampleBadge /> : undefined}>
-        <div className="rise mt-5 flex items-center gap-3" style={rise(0)}>
-          <Monogram symbol={c.symbol} size={48} />
-          <div className="min-w-0">
-            <h1 className="text-[22px] font-extrabold leading-[1.15]">{c.name}</h1>
-            <p className="text-[13px] font-semibold text-ink-2">
-              <span className="fig text-ink">{c.symbol}</span>, {c.sector}
-            </p>
-          </div>
-        </div>
+      <PageHeader back={{ href: "/portfolio", label: "Portfolio" }} right={snap.sample ? <SampleBadge /> : undefined} title={c.name} eyebrow={`${c.symbol}, ${c.sector}`}>
         {c.price && (
-          <div className="rise mt-5" style={rise(1)}>
+          <div className="rise mt-4" style={rise(1)}>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="figure-xl text-[44px]">
-                ₹<CountUp value={c.price.close} format={fmtPrice} />
+              <span className="figure-xl text-display">
+                ₹{fmtPrice(c.price.close)}
               </span>
-              <PctChip value={c.price.chgPct} digits={2} className="!h-7 !text-[13.5px]" />
+              <PctChip value={c.price.chgPct} digits={2} />
             </p>
-            <p className="mt-1.5 text-[13px] font-semibold text-ink-2">
-              Closing price on {fmtDate(c.price.asOf)}
-            </p>
+            <p className="mt-1.5 text-label text-ink-2">Closing price on {fmtDate(c.price.asOf)}</p>
           </div>
         )}
       </PageHeader>
 
       <div className="space-y-3 px-4 pt-5">
         {c.price && (
-          <section className="hero rise pb-4 pt-5" style={rise(2)} aria-label="Price">
+          <section className="sheet rise pb-4 pt-4" aria-label="Price">
             <PriceChart price={c.price} volMultiple={rules.volumeMultiple} />
           </section>
         )}
         {c.price && <Stats c={c} />}
 
-        <nav aria-label="Jump to" className="rise flex justify-around px-2 pt-2" style={rise(4)}>
+        <nav aria-label="Jump to" className="rise grid grid-cols-3 gap-2">
           {hasResults && <QuickAction href="#results" label="Results" Icon={ChartColumn} />}
           <QuickAction href="#filings" label="Filings" Icon={FileText} />
           <QuickAction href="/alerts" label="Alert rule" Icon={BellRing} />
         </nav>
 
-        <div className="rise pt-2" style={rise(5)}>
-          <ResearchCTA symbol={c.symbol} />
-        </div>
+        <ResearchCTA symbol={c.symbol} />
       </div>
 
       {hasResults && (
@@ -104,7 +92,7 @@ export function CompanyView({ symbol: raw }: { symbol: string }) {
           <SectionLabel id="results" right={`${c.results!.quarters[0].basis}, ${fiscalQuarter(c.results!.quarters[0].quarter)}`}>
             Results
           </SectionLabel>
-          <div className="card mx-4 overflow-hidden pt-2">
+          <div className="sheet mx-4 overflow-hidden pt-2">
             <ResultsTable quarters={c.results!.quarters} />
           </div>
         </section>
@@ -117,10 +105,8 @@ export function CompanyView({ symbol: raw }: { symbol: string }) {
 
 function QuickAction({ href, label, Icon }: { href: string; label: string; Icon: typeof FileText }) {
   return (
-    <Link href={href} className="press flex w-[72px] flex-col items-center gap-1.5 text-[12px] font-bold text-ink">
-      <span className="qa">
-        <Icon size={20} aria-hidden />
-      </span>
+    <Link href={href} className="press btn btn-line min-w-0 gap-1.5 px-2">
+      <Icon size={16} aria-hidden className="shrink-0" />
       {label}
     </Link>
   );
@@ -138,36 +124,33 @@ function volWords(r: number) {
 function Stats({ c }: { c: Company }) {
   const p = c.price!;
   const range = p.high52 != null && p.low52 != null && p.high52 > p.low52 ? (p.close - p.low52) / (p.high52 - p.low52) : null;
+  const pos = range == null ? 0 : Math.min(1, Math.max(0, range)) * 100;
   return (
-    <dl className="rise grid grid-cols-2 gap-3" style={rise(3)}>
-      <div className="card px-4 py-3.5">
-        <dt className="text-[12.5px] font-semibold text-ink-2">
+    <dl className="sheet rise grid grid-cols-2">
+      <div className="min-w-0 px-4 py-3.5">
+        <dt className="text-label text-ink-2">
           Trading <Term k="volume">volume</Term>
         </dt>
         <dd className="mt-1">
-          <span className={clsx("fig text-[24px] font-extrabold", p.volRatio >= 2 && "text-amber")}>{fmtMultiple(p.volRatio)}</span>
-          <span className="fig ml-1.5 text-[12.5px] font-semibold text-ink-2">{fmtVolume(p.volume)}</span>
-          <span className="mt-0.5 block text-[12.5px] font-semibold text-ink-2">{volWords(p.volRatio)}</span>
+          <span className={clsx("fig text-fig font-semibold", p.volRatio >= 2 ? "text-amber" : "text-ink")}>{fmtMultiple(p.volRatio)}</span>
+          <span className="fig ml-1.5 text-label text-ink-2">{fmtVolume(p.volume)}</span>
+          <span className="mt-1 block text-label text-ink-2">{volWords(p.volRatio)}</span>
         </dd>
       </div>
-      <div className="card px-4 py-3.5">
-        <dt className="text-[12.5px] font-semibold text-ink-2">
+      <div className="min-w-0 border-l border-line px-4 py-3.5">
+        <dt className="text-label text-ink-2">
           <Term k="range52">52-week range</Term>
         </dt>
         {range != null ? (
-          <dd className="mt-3">
-            <div className="relative h-1.5 rounded-full bg-card-2">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-gain/30" style={{ width: `${Math.min(1, Math.max(0, range)) * 100}%` }} />
-              <span
-                className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-[3px] border-card bg-ink shadow"
-                style={{ left: `calc(${Math.min(1, Math.max(0, range)) * 100}% - 7px)` }}
-              />
+          <dd className="mt-4">
+            <div className="relative h-1.5 rounded-full bg-line">
+              <span className="absolute top-1/2 h-3.5 w-1 -translate-y-1/2 rounded-sm bg-ink ring-2 ring-card" style={{ left: `calc(${pos}% - 2px)` }} />
             </div>
-            <div className="fig mt-2 flex justify-between text-[12px] font-semibold text-ink-2">
+            <div className="fig mt-2 flex justify-between text-meta text-ink-2">
               <span>{fmtPrice(p.low52)}</span>
               <span>{fmtPrice(p.high52)}</span>
             </div>
-            <span className="mt-0.5 block text-[12.5px] font-semibold text-ink-2">{range < 0.2 ? "Near the year’s low" : range > 0.8 ? "Near the year’s high" : "Mid-range"}</span>
+            <span className="mt-1 block text-label text-ink-2">{range < 0.2 ? "Near the year’s low" : range > 0.8 ? "Near the year’s high" : "Mid-range"}</span>
           </dd>
         ) : (
           <dd className="mt-1 text-ink-2">—</dd>
@@ -179,14 +162,12 @@ function Stats({ c }: { c: Company }) {
 
 function ResearchCTA({ symbol }: { symbol: string }) {
   return (
-    <div className="feature mt-2 flex items-center gap-4 px-5 py-5">
-      <div className="min-w-0 flex-1">
-        <p className="text-[17px] font-extrabold leading-snug text-ink">Check management’s promises</p>
-        <p className="mt-1 text-[13px] leading-snug text-ink-2">The last four earnings calls, checked against what was delivered.</p>
-        <Link href={`/research/${encodeURIComponent(symbol)}`} className="press btn btn-ink mt-3.5">
-          <Sparkles size={15} aria-hidden /> Check promises
-        </Link>
-      </div>
+    <div className="sheet rise px-4 py-4">
+      <h2 className="text-title font-semibold text-ink">Check management’s promises</h2>
+      <p className="mt-1 text-label text-ink-2">The last four earnings calls, checked against what was delivered.</p>
+      <Link href={`/research/${encodeURIComponent(symbol)}`} className="press btn btn-primary mt-3">
+        <FileSearch size={16} aria-hidden /> Check promises
+      </Link>
     </div>
   );
 }
@@ -201,13 +182,13 @@ function Filings({ filings, anchor }: { filings: Filing[]; anchor: number }) {
         Filings
       </SectionLabel>
       {filings.length === 0 ? (
-        <p className="card mx-4 px-4 py-4 text-[15px] text-ink-2">No filings in this window.</p>
+        <p className="sheet mx-4 px-4 py-4 text-body text-ink-2">No filings in this window.</p>
       ) : (
-        <ul className="card mx-4 overflow-hidden">
+        <ul className="sheet rows mx-4 overflow-hidden">
           {list.map((f) => {
             const href = safeHref(f.url);
             return (
-              <li key={f.id} className="flex items-start gap-3 border-b border-line px-4 py-3.5 last:border-b-0">
+              <li key={f.id} className="flex items-start gap-3 px-4 py-3.5">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {f.tier === "critical" && (
@@ -216,17 +197,15 @@ function Filings({ filings, anchor }: { filings: Filing[]; anchor: number }) {
                       </span>
                     )}
                     <span className="chip">{CATEGORY_LABEL[f.category]}</span>
-                    <time dateTime={f.time} className="text-[12px] font-semibold text-ink-2">
+                    <time dateTime={f.time} className="text-meta text-ink-2">
                       {relTime(f.time, anchor)}
                     </time>
                   </div>
-                  <p className={clsx("mt-1.5 text-[14.5px] leading-snug", f.tier === "routine" ? "font-medium text-ink-2" : "font-bold text-ink", f.tier === "critical" && "font-extrabold")}>
-                    {f.title}
-                  </p>
-                  {f.why && <p className="measure mt-1 text-[13px] leading-snug text-ink-2">{f.why}</p>}
+                  <h3 className={clsx("mt-1.5 text-small", f.tier === "routine" ? "font-normal text-ink-2" : "font-semibold text-ink")}>{f.title}</h3>
+                  {f.why && <p className="measure mt-1 text-label text-ink-2">{f.why}</p>}
                 </div>
                 {href && (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="press -mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card-2 text-ink-2 hover:text-ink">
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="press -mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-card-2 hover:text-ink">
                     <ArrowUpRight size={18} aria-hidden />
                     <span className="sr-only">Open filing</span>
                   </a>

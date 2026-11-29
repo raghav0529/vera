@@ -18,6 +18,8 @@ const PANELS: { label: string; title: string; View: ComponentType }[] = [
 /** Event the tab bar fires instead of navigating when the pager is on screen: detail = tab index. */
 export const PAGER_EVENT = "vera:tab";
 
+/** How many pagers are on screen (normally 0 or 1; briefly 2 while one tab route replaces another). */
+let onScreen = 0;
 const tabIndex = (path: string) => (PAGER_TABS as readonly string[]).indexOf(path);
 
 /**
@@ -50,6 +52,10 @@ export function TabPager({ initial }: { initial: number }) {
     markActive(settled);
     root.style.setProperty("--pager-pos", String(settled));
     el.dataset.ready = "1";
+    // Mark the pager as on screen. With Cache Components, Next keeps a page we navigated away from mounted but hidden
+    // (display: none) and runs its effect cleanups, so this flag, not the pager's presence in the DOM, is the truth.
+    onScreen += 1;
+    root.setAttribute("data-pager-on", "");
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const settle = () => {
@@ -117,6 +123,9 @@ export function TabPager({ initial }: { initial: number }) {
       window.removeEventListener("resize", onResize);
       root.style.removeProperty("--pager-pos");
       root.removeAttribute("data-pager-moving");
+      // Each tab route has its own (cached) pager, so one can show before another's cleanup runs: count them.
+      onScreen = Math.max(0, onScreen - 1);
+      if (onScreen === 0) root.removeAttribute("data-pager-on");
     };
   }, [initial]);
 

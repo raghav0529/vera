@@ -23,7 +23,12 @@ const nextConfig: NextConfig = {
   // Local low-memory builds: type-check separately with `npm run typecheck`, then build with
   // VERA_SKIP_TYPECHECK=1 (per Next's memory-usage guide). CI/Vercel builds still type-check.
   typescript: { ignoreBuildErrors: process.env.VERA_SKIP_TYPECHECK === "1" },
-  devIndicators: { position: "top-right" },
+  // No floating dev-tools button: it reads as a strange app menu when testing on a phone. Build and runtime
+  // errors still open the full-screen error overlay.
+  devIndicators: false,
+  // Dev only: let a phone on the same Wi-Fi load the dev server's scripts and hot reload over the LAN IP
+  // (Next blocks dev assets for any hostname other than localhost by default). No effect in production.
+  allowedDevOrigins: ["192.168.*.*"],
   partialPrefetching: true,
   async headers() {
     return [

@@ -12,9 +12,9 @@ import { calibrate, matchFilings, scanMoves, type MoveHit } from "@/lib/alerts";
 import { ALL_CATEGORIES, CATEGORY_LABEL, fmtDate, fmtMultiple, fmtPrice, numWord, safeHref } from "@/lib/format";
 import { Expand } from "../motion";
 import { Term } from "../Term";
-import { ErrorBlock, LoadingBlock, Monogram, PageHeader, Pct, rise, SampleBadge, SectionLabel } from "../ui";
+import { ErrorBlock, LoadingBlock, Monogram, PageHeader, Pct, SampleBadge, SectionLabel } from "../ui";
 
-/** A fill-in blank in the rule sentence: a pill with − / + either side of the value. */
+/** A fill-in blank in the rule sentence: a bordered group with − / + either side of the value. */
 function Stepper({
   value,
   onChange,
@@ -33,13 +33,13 @@ function Stepper({
   label: string;
 }) {
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
-  const btn = "press inline-flex h-11 w-9 items-center justify-center rounded-full text-ink-2 hover:text-ink disabled:opacity-30";
+  const btn = "press inline-flex h-11 w-11 items-center justify-center text-ink-2 hover:text-ink disabled:opacity-30";
   return (
-    <span className="mx-1 inline-flex items-center whitespace-nowrap rounded-full bg-white/[0.08] align-middle" role="group" aria-label={label}>
+    <span className="mx-1 inline-flex items-center whitespace-nowrap rounded-lg border border-line-strong align-middle" role="group" aria-label={label}>
       <button onClick={() => set(value - step)} disabled={value <= min} className={btn} aria-label={`Decrease ${label}`}>
         <Minus size={16} aria-hidden />
       </button>
-      <span className="fig min-w-[48px] text-center text-[19px] font-extrabold leading-none text-lime" aria-live="polite">
+      <span className="fig min-w-12 text-center text-title font-semibold leading-none text-accent" aria-live="polite">
         {format(value)}
       </span>
       <button onClick={() => set(value + step)} disabled={value >= max} className={btn} aria-label={`Increase ${label}`}>
@@ -50,11 +50,6 @@ function Stepper({
 }
 
 type Item = { kind: "move"; date: string; hit: MoveHit } | { kind: "filing"; date: string; filing: Filing };
-
-function catWord(c: Category) {
-  const l = CATEGORY_LABEL[c];
-  return l === "M&A" || l === "AGM / EGM" ? l : l.toLowerCase();
-}
 
 export function AlertsView() {
   const snap = useSnapshot();
@@ -87,7 +82,7 @@ export function AlertsView() {
   if (snap.status === "loading") {
     return (
       <>
-        <PageHeader eyebrow="Alerts" />
+        <PageHeader title="Alerts" />
         <LoadingBlock />
       </>
     );
@@ -111,12 +106,14 @@ export function AlertsView() {
 
   return (
     <>
-      <PageHeader eyebrow="Alerts" title="Interrupt me only when it matters." right={ready.sample ? <SampleBadge /> : undefined} />
+      <PageHeader title="Alerts" right={ready.sample ? <SampleBadge /> : undefined}>
+        <p className="mt-1 text-body text-ink-2">Interrupt me only when it matters.</p>
+      </PageHeader>
 
-      <div className="space-y-3 px-4 pt-5">
-        <section className="hero rise px-5 pb-5 pt-5" style={rise(0)} aria-label="Alert rule">
-          <p className="text-[13px] font-bold text-ink-2">Your rule. Tap any value to change it.</p>
-          <p className="mt-2 text-[20px] font-bold leading-[2.05] text-ink">
+      <div className="space-y-3 px-4 pt-3">
+        <section className="sheet rise p-4" aria-label="Alert rule">
+          <p className="text-label text-ink-2">Your rule. Tap any value to change it.</p>
+          <p className="mt-2 text-title font-normal leading-[3rem] text-ink">
             Tell me when a stock moves more than
             <Stepper
               label="price move threshold"
@@ -138,46 +135,31 @@ export function AlertsView() {
               onChange={(v) => setRules((r) => ({ ...r, volumeMultiple: v }))}
             />
             its <Term k="unusual">usual volume</Term>, or files{" "}
-            {rules.categories.length === 0 && <span className="text-ink-2">nothing in particular</span>}
-            {rules.categories.map((c, i) => (
-              <span key={c}>
-                <button
-                  onClick={() => toggleCat(c)}
-                  className="group inline py-2 text-left text-lime underline decoration-lime/50 decoration-2 underline-offset-[6px] hover:decoration-lime"
-                  aria-label={`Remove ${CATEGORY_LABEL[c]}`}
-                >
-                  {catWord(c).split(" ").slice(0, -1).map((w) => `${w} `)}
-                  {/* Keep the last word, the remove mark and the comma together so punctuation never orphans. */}
-                  <span className="whitespace-nowrap">
-                    {catWord(c).split(" ").slice(-1)[0]}
-                    <X size={14} aria-hidden className="ml-0.5 inline align-baseline text-ink-2 group-hover:text-loss" />
-                    {i < rules.categories.length - 1 && <span className="inline-block text-ink">,</span>}
-                  </span>
-                </button>{" "}
+            {rules.categories.length === 0 && <span className="text-ink-2">nothing in particular </span>}
+            {rules.categories.map((c) => (
+              <span key={c} className="chip chip-accent mr-2 pr-1 align-middle">
+                {CATEGORY_LABEL[c]}
+                <button onClick={() => toggleCat(c)} className="hit press inline-flex h-6 w-6 items-center justify-center rounded-[4px]" aria-label={`Remove ${CATEGORY_LABEL[c]}`}>
+                  <X size={14} aria-hidden />
+                </button>
               </span>
             ))}
-            <span className="whitespace-nowrap">
-              <button
-                onClick={() => setEditingCats((e) => !e)}
-                className="press mx-0.5 inline-flex h-11 items-center gap-1 rounded-full border border-dashed border-white/40 px-3 align-middle text-[14px] font-bold text-ink hover:border-lime"
-                aria-expanded={editingCats}
-              >
-                {editingCats ? (
-                  <>
-                    <Check size={14} aria-hidden /> done
-                  </>
-                ) : (
-                  <>
-                    <Plus size={14} aria-hidden /> add a type
-                  </>
-                )}
-              </button>
-              .
-            </span>
+            <button onClick={() => setEditingCats((e) => !e)} className="press btn btn-line gap-1 px-3 align-middle" aria-expanded={editingCats}>
+              {editingCats ? (
+                <>
+                  <Check size={14} aria-hidden /> done
+                </>
+              ) : (
+                <>
+                  <Plus size={14} aria-hidden /> add a type
+                </>
+              )}
+            </button>
+            .
           </p>
 
           <Expand open={editingCats}>
-            <p className="pb-2 pt-4 text-[13px] font-bold text-ink-2">Filing types to alert on</p>
+            <p className="pb-2 pt-3 text-label font-semibold text-ink-2">Filing types to alert on</p>
             <div className="flex flex-wrap gap-2 pb-1">
               {ALL_CATEGORIES.filter((c) => c !== "unclassified").map((c) => {
                 const on = rules.categories.includes(c);
@@ -186,12 +168,9 @@ export function AlertsView() {
                     key={c}
                     onClick={() => toggleCat(c)}
                     aria-pressed={on}
-                    className={clsx(
-                      "press inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-bold",
-                      on ? "bg-lime text-lime-ink" : "bg-white/[0.07] text-ink-2 hover:text-ink",
-                    )}
+                    className={clsx("press btn gap-1.5 px-3 font-medium", on ? "border border-accent-line bg-accent-soft text-accent" : "btn-line text-ink-2")}
                   >
-                    {on && <Check size={14} strokeWidth={3} aria-hidden />}
+                    {on && <Check size={14} strokeWidth={2.5} aria-hidden />}
                     {CATEGORY_LABEL[c]}
                   </button>
                 );
@@ -200,25 +179,25 @@ export function AlertsView() {
           </Expand>
         </section>
 
-        <section className="card rise px-4 pb-4 pt-4" style={rise(1)} aria-label="How often it would fire">
+        <section className="sheet rise p-4" aria-label="How often it would fire">
           <div className="flex items-center justify-between gap-3">
             <span className={clsx("chip", level.chip)}>{level.word}</span>
             {!isDefault && (
-              <button onClick={() => setRules(DEFAULT_RULES)} className="press -mr-2 flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-ink-2 hover:text-ink">
+              <button onClick={() => setRules(DEFAULT_RULES)} className="press -mr-2 flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-label font-semibold text-ink-2 hover:text-ink">
                 <RotateCw size={13} aria-hidden /> Reset to defaults
               </button>
             )}
           </div>
-          <p className="measure mt-2.5 text-[14.5px] leading-snug text-ink-2">
-            This rule would have fired <span className="fig text-[17px] font-extrabold text-ink">{cal.moveHits}</span> {cal.moveHits === 1 ? "time" : "times"} on price or
-            volume across your portfolio in the last <span className="fig font-bold text-ink">{cal.sessions.length}</span> sessions
+          <p className="measure mt-2 text-small text-ink-2">
+            This rule would have fired <span className="fig text-body font-semibold text-ink">{cal.moveHits}</span> {cal.moveHits === 1 ? "time" : "times"} on price or
+            volume across your portfolio in the last <span className="fig font-semibold text-ink">{cal.sessions.length}</span> sessions
             {cal.moveHits > 0 && (
               <>
                 {" "}
-                (about <span className="fig font-bold text-ink">{cal.perWeek < 1 ? cal.perWeek.toFixed(1) : Math.round(cal.perWeek)}</span> a week)
+                (about <span className="fig font-semibold text-ink">{cal.perWeek < 1 ? cal.perWeek.toFixed(1) : Math.round(cal.perWeek)}</span> a week)
               </>
             )}
-            , plus <span className="fig text-[17px] font-extrabold text-ink">{cal.filingHits}</span> {cal.filingHits === 1 ? "filing" : "filings"} in {cal.filingDays}{" "}
+            , plus <span className="fig text-body font-semibold text-ink">{cal.filingHits}</span> {cal.filingHits === 1 ? "filing" : "filings"} in {cal.filingDays}{" "}
             {cal.filingDays === 1 ? "day" : "days"}.
           </p>
           <div className="mt-4 flex h-14 items-end gap-[3px]" role="img" aria-label={`Alerts per session over ${cal.sessions.length} sessions`}>
@@ -226,17 +205,17 @@ export function AlertsView() {
               <span
                 key={cal.sessions[i]}
                 title={`${fmtDate(cal.sessions[i])}: ${n}`}
-                className={clsx("flex-1 rounded-t-[3px] rounded-b-[1px] transition-[height] duration-300", n ? "bg-ink" : "bg-card-2")}
+                className={clsx("flex-1 rounded-t-[3px] transition-[height] duration-300", n === 0 ? "bg-line" : n === maxBar ? "bg-ink" : "bg-ink-2/60")}
                 style={{ height: n ? `${Math.max(14, (n / maxBar) * 100)}%` : "4px" }}
               />
             ))}
           </div>
-          <div className="fig mt-1.5 flex justify-between text-[12px] font-semibold text-ink-2">
+          <div className="fig mt-1.5 flex justify-between text-meta text-ink-2">
             <span>{cal.sessions[0] ? fmtDate(cal.sessions[0]) : ""}</span>
             <span>{cal.sessions.length ? fmtDate(cal.sessions[cal.sessions.length - 1]) : ""}</span>
           </div>
-          <p className="mt-3 text-[14.5px] leading-snug">
-            <span className="font-bold text-ink">{level.note}</span>
+          <p className="mt-3 text-small">
+            <span className="font-semibold text-ink">{level.note}</span>
             {cal.loudest && cal.moveHits >= 4 && cal.loudest.count / cal.moveHits >= 0.25 && (
               <span className="text-ink-2">
                 {" "}
@@ -248,15 +227,15 @@ export function AlertsView() {
       </div>
 
       <SectionLabel right="Latest first">Would have fired</SectionLabel>
-      <p className="measure -mt-1 px-5 pb-3 text-[13px] text-ink-2">Every alert your rule would have sent, replayed over past prices and filings, so you can judge it before relying on it.</p>
-      {shown.length === 0 && <p className="card mx-4 px-4 py-4 text-[15px] text-ink-2">Nothing would have fired. Loosen a threshold above.</p>}
-      <div className="space-y-1 px-4">
+      <p className="measure -mt-1 px-4 pb-2 text-label text-ink-2">Every alert your rule would have sent, replayed over past prices and filings, so you can judge it before relying on it.</p>
+      {shown.length === 0 && <p className="sheet mx-4 px-4 py-4 text-body text-ink-2">Nothing would have fired. Loosen a threshold above.</p>}
+      <div className="space-y-4 px-4">
         {shown.map(([date, items]) => (
           <section key={date} aria-label={fmtDate(date, true)}>
-            <h3 className="sticky top-0 z-10 -mx-4 bg-canvas/85 px-5 pb-2 pt-3 text-[13px] font-semibold text-ink-2 backdrop-blur-md">
-              <span className="font-extrabold text-ink">{fmtDate(date, true)}</span>, {numWord(items.length)} {items.length === 1 ? "alert" : "alerts"}
+            <h3 className="pb-1.5 text-label font-semibold text-ink-2">
+              {fmtDate(date, true)}, {numWord(items.length)} {items.length === 1 ? "alert" : "alerts"}
             </h3>
-            <ul className="card overflow-hidden">
+            <ul className="sheet rows overflow-hidden">
               {items.map((it) => (it.kind === "move" ? <MoveRow key={`m-${it.hit.symbol}`} hit={it.hit} /> : <FilingAlertRow key={`f-${it.filing.id}`} f={it.filing} />))}
             </ul>
           </section>
@@ -269,7 +248,7 @@ export function AlertsView() {
           </button>
         </div>
       )}
-      <p className="measure px-5 pb-6 pt-6 text-[12.5px] leading-relaxed text-ink-2">
+      <p className="measure px-5 pb-6 pt-6 text-label text-ink-2">
         Price and volume are end-of-day. “Usual volume” is the average of the previous 20 sessions. Rules live on this device only.
       </p>
     </>
@@ -278,20 +257,20 @@ export function AlertsView() {
 
 function MoveRow({ hit }: { hit: MoveHit }) {
   return (
-    <li className="border-b border-line last:border-b-0">
-      <Link href={`/company/${encodeURIComponent(hit.symbol)}`} className="press flex min-h-[64px] items-center gap-3 px-4 py-2.5 hover:bg-card-2">
-        <Monogram symbol={hit.symbol} size={38} />
+    <li>
+      <Link href={`/company/${encodeURIComponent(hit.symbol)}`} className="press flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-card-2">
+        <Monogram symbol={hit.symbol} size={32} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-extrabold">
-            <span className="fig">{hit.symbol}</span> <span className="font-semibold text-ink-2">{hit.price && hit.volume ? "price and volume" : hit.price ? "price move" : "volume spike"}</span>
+          <span className="block text-small">
+            <span className="fig font-semibold">{hit.symbol}</span> <span className="text-ink-2">{hit.price && hit.volume ? "price and volume" : hit.price ? "price move" : "volume spike"}</span>
           </span>
-          <span className="block truncate text-[12.5px] text-ink-2">
+          <span className="block text-label text-ink-2">
             {hit.name}, closed at <span className="fig">{fmtPrice(hit.close)}</span>
           </span>
         </span>
-        <span className="w-[86px] shrink-0 text-right">
-          <Pct value={hit.chgPct} className={clsx("block text-[14.5px]", hit.price ? "font-extrabold" : "font-semibold opacity-80")} />
-          <span className={clsx("fig block text-[12.5px]", hit.volume ? "font-extrabold text-ink" : "font-semibold text-ink-2")}>{fmtMultiple(hit.volRatio)} usual vol</span>
+        <span className="shrink-0 text-right">
+          <Pct value={hit.chgPct} className={clsx("block text-small", hit.price ? "font-semibold" : "font-medium")} />
+          <span className={clsx("fig block text-label", hit.volume ? "font-semibold text-ink" : "text-ink-2")}>{fmtMultiple(hit.volRatio)} usual vol</span>
         </span>
       </Link>
     </li>
@@ -301,18 +280,18 @@ function MoveRow({ hit }: { hit: MoveHit }) {
 function FilingAlertRow({ f }: { f: Filing }) {
   const href = safeHref(f.url);
   return (
-    <li className="flex min-h-[64px] items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
-      <Link href={`/company/${encodeURIComponent(f.symbol)}`} className="press flex min-h-[48px] min-w-0 flex-1 items-center gap-3">
-        <Monogram symbol={f.symbol} size={38} />
+    <li className="flex min-h-14 items-center gap-1 pl-4 pr-1">
+      <Link href={`/company/${encodeURIComponent(f.symbol)}`} className="press flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2">
+        <Monogram symbol={f.symbol} size={32} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[12.5px] font-semibold text-ink-2">
-            <span className="fig font-extrabold text-ink">{f.symbol}</span>, {CATEGORY_LABEL[f.category]}
+          <span className="block text-label text-ink-2">
+            <span className="fig font-semibold text-ink">{f.symbol}</span>, {CATEGORY_LABEL[f.category]}
           </span>
-          <span className="block truncate text-[14px] font-bold text-ink">{f.title}</span>
+          <span className="block text-small font-medium text-ink">{f.title}</span>
         </span>
       </Link>
       {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card-2 text-ink-2 hover:text-ink">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:text-ink">
           <ArrowUpRight size={18} aria-hidden />
           <span className="sr-only">Open filing</span>
         </a>
